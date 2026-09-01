@@ -15,7 +15,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import { createClient } from '@/lib/supabase/client'
-import { getActiveMonth } from '@/services/months.service'
+import { getActiveMonths } from '@/services/months.service'
 import { listWeeklyThemesByMonth } from '@/services/weeklyThemes.service'
 import { getReservedDates } from '@/services/reservations.service'
 import { getSettings, toCountryConfig } from '@/services/settings.service'
@@ -24,6 +24,7 @@ import { resolveWeekForDate, getMonthLabel } from '@/utils/date'
 export default function HomePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [activeMonths, setActiveMonths] = useState([])
   const [month, setMonth] = useState(null)
   const [weeklyThemes, setWeeklyThemes] = useState([])
   const [reservedDates, setReservedDates] = useState(new Set())
@@ -31,28 +32,26 @@ export default function HomePage() {
   const [churchSettings, setChurchSettings] = useState(null)
   const [selectedDate, setSelectedDate] = useState(null)
   const [confirmedReservation, setConfirmedReservation] = useState(null)
+  const [showMonthSelector, setShowMonthSelector] = useState(false)
 
-  const loadData = useCallback(async () => {
+  const loadMonthData = useCallback(async (selectedMonth) => {
+    if (!selectedMonth) return
+
     setLoading(true)
     setError('')
     const supabase = createClient()
 
     try {
-      const settings = await getSettings(supabase)
-      setCountry(toCountryConfig(settings))
-      setChurchSettings(settings)
+      const [themes, reserved] = await Promise.all([
+        listWeeklyThemesByMonth(supabase, selectedMonth.id),
+        getReservedDates(supabase, selectedMonth.id),
+      ])
 
-      const activeMonth = await getActiveMonth(supabase)
-      setMonth(activeMonth)
-
-      if (activeMonth) {
-        const [themes, reserved] = await Promise.all([
-          listWeeklyThemesByMonth(supabase, activeMonth.id),
-          getReservedDates(supabase, activeMonth.id),
-        ])
-        setWeeklyThemes(themes)
-        setReservedDates(reserved)
-      }
+      setMonth(selectedMonth)
+      setWeeklyThemes(themes)
+      setReservedDates(reserved)
+      setSelectedDate(null)
+      setConfirmedReservation(null)
     } catch {
       setError('No se pudo cargar la información. Verifica tu conexión e intenta nuevamente.')
     } finally {
@@ -61,8 +60,65 @@ export default function HomePage() {
   }, [])
 
   useEffect(() => {
-    loadData()
-  }, [loadData])
+    let isMounted = true
+
+    async function initializePage() {
+      setLoading(true)
+      setError('')
+      const supabase = createClient()
+
+      try {
+        const settings = await getSettings(supabase)
+        if (!isMounted) return
+
+        setCountry(toCountryConfig(settings))
+        setChurchSettings(settings)
+
+        const activeMonthsList = await getActiveMonths(supabase)
+        if (!isMounted) return
+
+        setActiveMonths(activeMonthsList)
+
+        if (!activeMonthsList.length) {
+          setMonth(null)
+          setShowMonthSelector(false)
+          setWeeklyThemes([])
+          setReservedDates(new Set())
+          return
+        }
+
+        if (activeMonthsList.length === 1) {
+          await loadMonthData(activeMonthsList[0])
+          setShowMonthSelector(false)
+          return
+        }
+
+        setMonth(null)
+        setWeeklyThemes([])
+        setReservedDates(new Set())
+        setShowMonthSelector(true)
+      } catch {
+        if (isMounted) {
+          setError('No se pudo cargar la información. Verifica tu conexión e intenta nuevamente.')
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false)
+        }
+      }
+    }
+
+    initializePage()
+    return () => {
+      isMounted = false
+    }
+  }, [loadMonthData])
+
+  async function handleSelectMonth(selectedMonth) {
+    if (!selectedMonth) return
+    setShowMonthSelector(false)
+    await loadMonthData(selectedMonth)
+  }
 
   function handleSelectDate(isoDate) {
     setSelectedDate(isoDate)
@@ -71,7 +127,9 @@ export default function HomePage() {
 
   function handleDateConflict() {
     setSelectedDate(null)
-    loadData()
+    if (month) {
+      loadMonthData(month)
+    }
   }
 
   const selectedWeeklyTheme = selectedDate ? resolveWeekForDate(selectedDate, weeklyThemes) : null
@@ -96,7 +154,7 @@ export default function HomePage() {
     )
   }
 
-  if (!month) {
+  if (!month && !showMonthSelector) {
     return (
       <main className="min-h-screen bg-navy-50" suppressHydrationWarning>
         <Header churchName={churchSettings?.church_name} logoUrl={churchSettings?.logo_url} />
@@ -112,61 +170,93 @@ export default function HomePage() {
     )
   }
 
-  const monthLabel = `${getMonthLabel(month.month)} ${month.year}`
+  const monthLabel = month ? `${getMonthLabel(month.month)} ${month.year}` : ''
 
   return (
     <main className="min-h-screen bg-navy-50 pb-24" suppressHydrationWarning>
-      <Header monthLabel={monthLabel} logoUrl={churchSettings?.logo_url} />
+      {showMonthSelector && activeMonths.length > 1 ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/45 p-4">
+          <div className="w-full max-w-md rounded-2xl border border-navy-200 bg-white p-5 shadow-2xl">
+            <div className="mb-4 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-50 text-lg">📅</div>
+              <div>
+                <p className="text-sm font-bold text-navy-900">¿En qué mes deseas realizar la reserva?</p>
+                <p className="text-xs text-navy-500">Selecciona el mes para cargar su información.</p>
+              </div>
+            </div>
 
-      <div className="mx-auto max-w-lg space-y-5 px-4 py-5">
-        <FlyerCard flyerUrl={month.flyer_url} monthLabel={monthLabel} />
-        <MonthlyTheme
-          theme={month.monthly_theme}
-          verse={month.monthly_verse}
-          description={month.monthly_description}
-        />
+            <div className="space-y-3">
+              {activeMonths.map((activeMonth) => (
+                <button
+                  key={activeMonth.id}
+                  type="button"
+                  onClick={() => handleSelectMonth(activeMonth)}
+                  className="w-full rounded-xl border border-navy-200 bg-navy-50 px-4 py-3 text-left transition hover:border-navy-300 hover:bg-white"
+                >
+                  <p className="text-sm font-extrabold text-navy-900">{getMonthLabel(activeMonth.month)} {activeMonth.year}</p>
+                  <p className="mt-1 text-xs text-navy-500">{activeMonth.monthly_theme || 'Sin tema definido'}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : null}
 
-        {confirmedReservation ? (
-          <ReservationConfirmation
-            reservation={confirmedReservation}
-            month={month}
-            weeklyTheme={resolveWeekForDate(confirmedReservation.reservation_date, weeklyThemes)}
-          />
-        ) : (
-          <>
-            <PrayerCalendar
-              month={month.month}
-              year={month.year}
-              reservedDates={reservedDates}
-              selectedDate={selectedDate}
-              onSelectDate={handleSelectDate}
+      {!month ? null : (
+        <>
+          <Header monthLabel={monthLabel} logoUrl={churchSettings?.logo_url} />
+
+          <div className="mx-auto max-w-lg space-y-5 px-4 py-5">
+            <FlyerCard flyerUrl={month.flyer_url} monthLabel={monthLabel} />
+            <MonthlyTheme
+              theme={month.monthly_theme}
+              verse={month.monthly_verse}
+              description={month.monthly_description}
             />
 
-            {selectedDate ? (
+            {confirmedReservation ? (
+              <ReservationConfirmation
+                reservation={confirmedReservation}
+                month={month}
+                weeklyTheme={resolveWeekForDate(confirmedReservation.reservation_date, weeklyThemes)}
+              />
+            ) : (
               <>
-                <SelectedDayCard
-                  isoDate={selectedDate}
-                  monthlyTheme={month}
-                  weeklyTheme={selectedWeeklyTheme}
+                <PrayerCalendar
+                  month={month.month}
+                  year={month.year}
+                  reservedDates={reservedDates}
+                  selectedDate={selectedDate}
+                  onSelectDate={handleSelectDate}
                 />
-                <ReservationForm
-                  altarMonthId={month.id}
-                  weeklyThemeId={selectedWeeklyTheme?.id ?? null}
-                  reservationDate={selectedDate}
-                  country={country}
-                  onSuccess={setConfirmedReservation}
-                  onDateConflict={handleDateConflict}
-                />
+
+                {selectedDate ? (
+                  <>
+                    <SelectedDayCard
+                      isoDate={selectedDate}
+                      monthlyTheme={month}
+                      weeklyTheme={selectedWeeklyTheme}
+                    />
+                    <ReservationForm
+                      altarMonthId={month.id}
+                      weeklyThemeId={selectedWeeklyTheme?.id ?? null}
+                      reservationDate={selectedDate}
+                      country={country}
+                      onSuccess={setConfirmedReservation}
+                      onDateConflict={handleDateConflict}
+                    />
+                  </>
+                ) : null}
+
+                <LookupReservation country={country} />
+                <ClosingBanner />
               </>
-            ) : null}
+            )}
+          </div>
 
-            <LookupReservation country={country} />
-            <ClosingBanner />
-          </>
-        )}
-      </div>
-
-      <InstallPwaHint />
+          <InstallPwaHint />
+        </>
+      )}
     </main>
   )
 }

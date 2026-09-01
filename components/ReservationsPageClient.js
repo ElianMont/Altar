@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import ReservationsTable from '@/components/ReservationsTable'
 
-export default function ReservationsPageClient({ initialReservations, country, month, confirmationTemplate }) {
+export default function ReservationsPageClient({ initialReservations, country, months, confirmationTemplate }) {
   const [reservations, setReservations] = useState(initialReservations)
 
   async function handleRelease(reservationId) {
@@ -23,7 +23,7 @@ export default function ReservationsPageClient({ initialReservations, country, m
     <ReservationsTable
       reservations={reservations}
       country={country}
-      month={month}
+      months={months}
       confirmationTemplate={confirmationTemplate}
       onRelease={handleRelease}
     />

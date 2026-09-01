@@ -23,7 +23,7 @@ export default function AdminSidebar() {
   }
 
   return (
-    <nav suppressHydrationWarning className="flex w-full flex-row items-center justify-around gap-0.5 border-t border-white/5 bg-navy-950 px-2 py-2 pb-safe-bottom md:h-screen md:w-60 md:flex-col md:items-stretch md:justify-start md:border-r md:border-t-0 md:px-3 md:py-5">
+    <nav suppressHydrationWarning className="flex w-full flex-row items-center justify-around gap-0.5 border-t border-white/5 bg-navy-950 px-2 py-2 pb-safe-bottom md:min-h-screen md:w-60 md:flex-col md:items-stretch md:justify-start md:self-stretch md:border-r md:border-t-0 md:px-3 md:py-5">
 
       {/* Branding — solo desktop */}
       <div className="hidden md:flex md:items-center md:gap-3 md:px-2 md:pb-7">

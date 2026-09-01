@@ -56,27 +56,10 @@ create table if not exists public.altar_months (
 
 create index if not exists idx_altar_months_active on public.altar_months (active) where active = true;
 
--- Garantiza que solo exista UN mes activo a la vez
-create or replace function public.enforce_single_active_month()
-returns trigger
-language plpgsql
-as $$
-begin
-  if new.active = true then
-    update public.altar_months
-      set active = false
-      where id <> new.id and active = true;
-  end if;
-  return new;
-end;
-$$;
-
+-- Permite que varios meses queden activos simultaneamente.
+-- El frontend ya resuelve la seleccion del mes cuando hay multiples activos.
 drop trigger if exists trg_single_active_month on public.altar_months;
-create trigger trg_single_active_month
-  before insert or update of active on public.altar_months
-  for each row
-  when (new.active = true)
-  execute procedure public.enforce_single_active_month();
+drop function if exists public.enforce_single_active_month();
 
 -- ----------------------------------------------------------
 -- 3. weekly_themes
@@ -172,9 +155,9 @@ create table if not exists public.settings (
   default_phone_length smallint not null default 8,
   default_country_flag text not null default '🇵🇦',
   whatsapp_confirmation_template text not null default
-    E'🙏 *Altar de Oracion*\n\nHola {{nombre}}.\nTu participacion ha quedado registrada.\n\n📅 {{fecha}}\n⏰ {{hora}}\n💻 {{modalidad}}\n\n🙏 *Tema del mes:*\n{{tema_mensual}}\n\n📖 *Tema semanal:*\n{{tema_semanal}}\n\n📖 {{versiculo_semanal}}\n\nGracias por ser parte de este tiempo de oracion.\nDios te bendiga. 🙏',
+    E'*Altar de Oracion*\n\nHola {{nombre}},\n\nTu participacion ha sido confirmada exitosamente.\n\n*Detalle de tu asignacion*\n- Fecha: {{fecha}}\n- Hora: {{hora}}\n- Modalidad: {{modalidad}}\n\n*Enfoque espiritual*\n- Tema del mes: {{tema_mensual}}\n- Tema semanal: {{tema_semanal}}\n- Versiculo: {{versiculo_semanal}}\n\nGracias por servir con fidelidad.\nDios te bendiga.',
   whatsapp_reminder_template text not null default
-    E'🙏 *Recordatorio — Altar de Oracion*\n\nHola {{nombre}}.\nTe recordamos que {{cuando}} te corresponde participar en nuestro Altar de Oracion.\n\n📅 {{fecha}}\n⏰ {{hora}}\n💻 {{modalidad}}\n\n🙏 *Tema del mes:*\n{{tema_mensual}}\n\n📖 *Tema semanal:*\n{{tema_semanal}}\n\n📖 {{versiculo_semanal}}\n\nDios te bendiga y use grandemente. 🙏',
+    E'*Recordatorio | Altar de Oracion*\n\nHola {{nombre}},\n\nEste es un recordatorio: te corresponde participar {{cuando}} en el Altar de Oracion.\n\n*Detalle de tu participacion*\n- Fecha: {{fecha}}\n- Hora: {{hora}}\n- Modalidad: {{modalidad}}\n\n*Enfoque espiritual*\n- Tema del mes: {{tema_mensual}}\n- Tema semanal: {{tema_semanal}}\n- Versiculo: {{versiculo_semanal}}\n\nTe animamos a prepararte con oracion y anticipacion.\nBendiciones.',
   notifications_enabled boolean not null default false,
   created_at timestamptz not null default now()
 );

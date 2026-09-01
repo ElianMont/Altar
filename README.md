@@ -53,7 +53,7 @@ npm install
 | Tabla | Propósito |
 |---|---|
 | `profiles` | Usuarios administradores (vinculados a `auth.users`) |
-| `altar_months` | Un registro por Mes+Año, con tema, flyer, horario y solo uno `active=true` |
+| `altar_months` | Un registro por Mes+Año, con tema, flyer y horario. Puede haber **varios** con `active=true` a la vez |
 | `weekly_themes` | Temas por semana laboral, vinculados a un mes |
 | `reservations` | Reservas de los hermanos; único índice activo por `(mes, fecha)` |
 | `reminders` | Recordatorio generado automáticamente al reservar |
@@ -228,9 +228,18 @@ En Vercel: **Settings → Domains → Add**, sigue las instrucciones DNS de tu p
 
 ## 26. Historial de meses
 
-Cambiar de mes activo (`/admin/months` → abrir un mes → **Activar mes**) nunca elimina meses ni
-reservas anteriores: solo un `altar_months.active = true` a la vez (garantizado por un trigger en
-PostgreSQL), y el historial completo queda disponible en `/admin/months`.
+Activar o desactivar un mes (`/admin/months` → abrir un mes → **Activar mes**) nunca elimina meses
+ni reservas anteriores; el historial completo queda disponible en `/admin/months`.
+
+**Varios meses activos a la vez:** la app admite tener más de un mes con `active = true`
+simultáneamente (por ejemplo, terminando el mes en curso mientras ya se abren las reservas del
+siguiente). Cuando eso ocurre:
+
+- El frontend público muestra un selector para que el hermano elija en qué mes desea reservar.
+- El panel de Administración agrupa las reservas por mes y semana, con un filtro de mes, y el
+  dashboard muestra una tarjeta de ocupación por cada mes activo.
+- Cada reserva conserva el horario, la modalidad y el tema del mes al que pertenece, por lo que los
+  mensajes de WhatsApp se generan con los datos correctos de su propio mes.
 
 ---
 

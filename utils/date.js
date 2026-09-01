@@ -175,7 +175,7 @@ export function formatDateRangeShort(startIso, endIso) {
 
 export function getTodayIsoDate() {
   const now = new Date()
-  return toISODate(now.getFullYear(), now.getMonth() + 1, now.getDate())
+  return toISODate(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate())
 }
 
 export function addDaysToIsoDate(isoDate, days) {

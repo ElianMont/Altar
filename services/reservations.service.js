@@ -71,6 +71,30 @@ export async function listReservationsForAdmin(supabaseAdmin, altarMonthId) {
   return data
 }
 
+/**
+ * Lista las reservas de VARIOS meses a la vez (por ejemplo, todos los meses
+ * activos). Cada reserva trae su propio mes anidado, porque el horario,
+ * la modalidad y el tema mensual cambian de un mes a otro y se necesitan
+ * para armar el mensaje de WhatsApp correcto.
+ */
+export async function listReservationsForMonths(supabaseAdmin, altarMonthIds) {
+  if (!altarMonthIds?.length) return []
+
+  const { data, error } = await supabaseAdmin
+    .from('reservations')
+    .select(
+      `id, altar_month_id, reservation_date, full_name, country, country_code, phone, status, created_at,
+       altar_month:altar_months ( id, month, year, monthly_theme, monthly_verse, start_time, meeting_type ),
+       weekly_theme:weekly_themes ( theme, verse, week_number ),
+       reminder:reminders ( id, status, sent_at )`
+    )
+    .in('altar_month_id', altarMonthIds)
+    .order('reservation_date', { ascending: true })
+
+  if (error) throw error
+  return data ?? []
+}
+
 export async function releaseReservation(supabaseAdmin, reservationId) {
   const { data, error } = await supabaseAdmin
     .from('reservations')

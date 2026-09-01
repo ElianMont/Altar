@@ -6,12 +6,22 @@ import ErrorBanner from '@/components/ui/ErrorBanner'
 const PLACEHOLDERS =
   '{{nombre}} {{fecha}} {{hora}} {{modalidad}} {{tema_mensual}} {{tema_semanal}} {{versiculo_semanal}} {{cuando}}'
 
+const PROFESSIONAL_CONFIRMATION_TEMPLATE = `*Altar de Oracion*\n\nHola {{nombre}},\n\nTu participacion ha sido confirmada exitosamente.\n\n*Detalle de tu asignacion*\n- Fecha: {{fecha}}\n- Hora: {{hora}}\n- Modalidad: {{modalidad}}\n\n*Enfoque espiritual*\n- Tema del mes: {{tema_mensual}}\n- Tema semanal: {{tema_semanal}}\n- Versiculo: {{versiculo_semanal}}\n\nGracias por servir con fidelidad.\nDios te bendiga.`
+
+const PROFESSIONAL_REMINDER_TEMPLATE = `*Recordatorio | Altar de Oracion*\n\nHola {{nombre}},\n\nEste es un recordatorio: te corresponde participar {{cuando}} en el Altar de Oracion.\n\n*Detalle de tu participacion*\n- Fecha: {{fecha}}\n- Hora: {{hora}}\n- Modalidad: {{modalidad}}\n\n*Enfoque espiritual*\n- Tema del mes: {{tema_mensual}}\n- Tema semanal: {{tema_semanal}}\n- Versiculo: {{versiculo_semanal}}\n\nTe animamos a prepararte con oracion y anticipacion.\nBendiciones.`
+
 export default function WhatsAppTemplatesForm({ settings }) {
   const [confirmationTemplate, setConfirmationTemplate] = useState(settings.whatsapp_confirmation_template)
   const [reminderTemplate, setReminderTemplate] = useState(settings.whatsapp_reminder_template)
   const [serverError, setServerError] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+
+  function applyProfessionalTemplates() {
+    setConfirmationTemplate(PROFESSIONAL_CONFIRMATION_TEMPLATE)
+    setReminderTemplate(PROFESSIONAL_REMINDER_TEMPLATE)
+    setSaved(false)
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -43,8 +53,25 @@ export default function WhatsAppTemplatesForm({ settings }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
-      <p className="font-bold text-navy-900">💬 Plantillas de WhatsApp</p>
-      <p className="text-xs text-navy-500">Variables disponibles: {PLACEHOLDERS}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-bold text-navy-900">💬 Plantillas de WhatsApp</p>
+        <button
+          type="button"
+          onClick={applyProfessionalTemplates}
+          className="rounded-lg border border-gold-300 bg-gold-50 px-3 py-2 text-xs font-bold text-gold-700 transition hover:bg-gold-100"
+        >
+          Aplicar plantilla profesional
+        </button>
+      </div>
+
+      <div className="rounded-xl border border-navy-100 bg-navy-50/60 px-3 py-2.5">
+        <p className="text-[0.7rem] font-bold uppercase tracking-wider text-navy-700">Variables disponibles</p>
+        <p className="mt-1 text-xs text-navy-500">{PLACEHOLDERS}</p>
+      </div>
+
+      <p className="text-xs text-navy-500">
+        Consejo: usa mensajes breves, con bloques claros y tono pastoral-formal para mejorar lectura y respuesta.
+      </p>
       <ErrorBanner message={serverError} />
 
       <div>

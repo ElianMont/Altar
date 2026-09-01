@@ -5,10 +5,24 @@ export async function getActiveMonth(supabase) {
     .from('altar_months')
     .select('*')
     .eq('active', true)
-    .maybeSingle()
+    .order('year', { ascending: false })
+    .order('month', { ascending: false })
+    .limit(1)
 
   if (error) throw error
-  return data
+  return data?.[0] ?? null
+}
+
+export async function getActiveMonths(supabase) {
+  const { data, error } = await supabase
+    .from('altar_months')
+    .select('*')
+    .eq('active', true)
+    .order('year', { ascending: false })
+    .order('month', { ascending: false })
+
+  if (error) throw error
+  return data ?? []
 }
 
 export async function getMonthById(supabase, id) {

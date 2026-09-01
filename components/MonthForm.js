@@ -6,6 +6,8 @@ import ErrorBanner from '@/components/ui/ErrorBanner'
 import { MONTH_LABELS_ES, REMINDER_DAYS_OPTIONS } from '@/lib/constants'
 import { validateImageFile, validateMonthForm } from '@/utils/validation'
 
+const DEFAULT_MEETING_URL = 'https://us02web.zoom.us/j/3614354786?pwd=MmFzbjFSQk9Nb08vSGRSY0k3MzRyQT09'
+
 const emptyMonth = {
   month: new Date().getMonth() + 1,
   year: new Date().getFullYear(),
@@ -14,7 +16,7 @@ const emptyMonth = {
   monthly_description: '',
   start_time: '5:00 a. m.',
   meeting_type: 'Zoom',
-  meeting_url: '',
+  meeting_url: DEFAULT_MEETING_URL,
   reminder_days_before: 1,
   flyer_url: null,
 }

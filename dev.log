@@ -1,0 +1,37 @@
+npm notice run altar-de-oracion@1.0.0 dev
+npm notice run next dev
+  ▲ Next.js 14.2.15
+  - Local:        http://localhost:3000
+  - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 12s
+ ○ Compiling / ...
+ ✓ Compiled / in 17.7s (671 modules)
+ GET / 200 in 3033ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'C:\apps Personal\Altar\.next\cache\webpack\server-development\2.pack.gz_' -> 'C:\apps Personal\Altar\.next\cache\webpack\server-development\2.pack.gz'
+ GET / 200 in 41ms
+ ○ Compiling /middleware ...
+ GET / 200 in 1317ms
+ ✓ Compiled /manifest.webmanifest in 8.2s (489 modules)
+ GET /manifest.webmanifest 200 in 7411ms
+ ○ Compiling /admin/login ...
+ ✓ Compiled /admin/login in 1836ms (711 modules)
+ GET /admin/login 200 in 4272ms
+ GET /manifest.webmanifest 200 in 439ms
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (107kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+<w> [webpack.cache.PackFileCacheStrategy] Serializing big strings (259kiB) impacts deserialization performance (consider using Buffer instead and decode when needed)
+ GET / 200 in 198ms
+ GET /manifest.webmanifest 200 in 104ms
+ GET /manifest.webmanifest 200 in 33ms
+ ○ Compiling /admin ...
+ ✓ Compiled /admin in 2.2s (790 modules)
+ ○ Compiling /api/admin/reminders ...
+ ✓ Compiled /api/admin/reminders in 620ms (478 modules)
+ GET /manifest.webmanifest 200 in 2982ms
+ GET /api/admin/reminders 200 in 3286ms
+ GET /api/admin/reminders 200 in 398ms
+ ○ Compiling /admin/months/[id] ...
+ ✓ Compiled /admin/months/[id] in 955ms (827 modules)
+ GET /manifest.webmanifest 200 in 45ms
+ ✓ Compiled in 3.2s (841 modules)
