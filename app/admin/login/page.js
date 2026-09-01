@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import { createClient } from '@/lib/supabase/client'
 
@@ -80,6 +81,13 @@ export default function AdminLoginPage() {
         >
           {loading ? 'Ingresando...' : 'Ingresar'}
         </button>
+
+        <Link
+          href="/"
+          className="block text-center text-sm font-medium text-navy-500 hover:text-navy-700 transition"
+        >
+          ← Volver al inicio
+        </Link>
       </form>
     </main>
   )
