@@ -137,6 +137,27 @@ export default function MonthForm({ initialMonth }) {
     }
   }
 
+  async function handleDeactivate() {
+    if (!isEditing) return
+    const confirmed = window.confirm('¿Desactivar este mes? Los usuarios no podrán ver el calendario ni hacer reservas.')
+    if (!confirmed) return
+    setSaving(true)
+    setServerError('')
+    try {
+      const response = await fetch(`/api/admin/months/${initialMonth.id}/activate`, {
+        method: 'DELETE',
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        setServerError(result.error || 'No se pudo desactivar el mes.')
+        return
+      }
+      router.refresh()
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
       <ErrorBanner message={serverError} />
@@ -288,9 +309,14 @@ export default function MonthForm({ initialMonth }) {
           </button>
         ) : null}
         {isEditing && initialMonth.active ? (
-          <span className="flex items-center rounded-xl bg-available/10 px-4 py-2 text-sm font-bold text-available">
-            ✓ Mes activo
-          </span>
+          <button
+            type="button"
+            onClick={handleDeactivate}
+            disabled={saving}
+            className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-600 disabled:opacity-60"
+          >
+            Desactivar mes
+          </button>
         ) : null}
       </div>
     </form>
