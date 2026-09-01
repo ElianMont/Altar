@@ -38,3 +38,7 @@ npm notice run next dev
  ○ Compiling /_not-found ...
  ✓ Compiled /_not-found in 2.9s (830 modules)
  GET /api/admin/reminders 404 in 3539ms
+ GET /api/admin/reminders 200 in 850ms
+<w> [webpack.cache.PackFileCacheStrategy] Caching failed for pack: Error: ENOENT: no such file or directory, rename 'C:\apps Personal\Altar\.next\cache\webpack\server-development\1.pack.gz_' -> 'C:\apps Personal\Altar\.next\cache\webpack\server-development\1.pack.gz'
+ GET /api/admin/reminders 200 in 786ms
+ GET /api/admin/reminders 200 in 731ms
