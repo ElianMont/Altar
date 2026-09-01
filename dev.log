@@ -35,3 +35,6 @@ npm notice run next dev
  ✓ Compiled /admin/months/[id] in 955ms (827 modules)
  GET /manifest.webmanifest 200 in 45ms
  ✓ Compiled in 3.2s (841 modules)
+ ○ Compiling /_not-found ...
+ ✓ Compiled /_not-found in 2.9s (830 modules)
+ GET /api/admin/reminders 404 in 3539ms
