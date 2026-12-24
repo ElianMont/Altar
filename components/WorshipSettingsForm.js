@@ -65,11 +65,40 @@ export default function WorshipSettingsForm({ settings }) {
       let result
 
       if (audioFile) {
-        const formData = new FormData()
-        formData.append('worshipAudioEnabled', String(enabled))
-        formData.append('worshipAudioVolume', String(volume))
-        formData.append('worshipAudio', audioFile)
-        response = await fetch('/api/admin/settings', { method: 'PATCH', body: formData })
+        const prepareResponse = await fetch('/api/admin/settings/worship/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fileName: audioFile.name,
+            contentType: audioFile.type,
+            fileSize: audioFile.size,
+          }),
+        })
+        const prepared = await prepareResponse.json()
+        if (!prepareResponse.ok) {
+          setServerError(prepared.error || 'No se pudo preparar el audio.')
+          return
+        }
+
+        const uploadResponse = await fetch(prepared.signedUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': prepared.contentType },
+          body: audioFile,
+        })
+        if (!uploadResponse.ok) {
+          setServerError('No se pudo subir el MP3 a Supabase Storage.')
+          return
+        }
+
+        response = await fetch('/api/admin/settings', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            worship_audio_enabled: enabled,
+            worship_audio_volume: volume,
+            worship_audio_url: prepared.publicUrl,
+          }),
+        })
       } else {
         response = await fetch('/api/admin/settings', {
           method: 'PATCH',

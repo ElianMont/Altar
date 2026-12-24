@@ -6,7 +6,6 @@ import {
   BUCKETS,
   deleteImageByUrl,
   uploadLogo,
-  uploadWorshipAudio,
 } from '@/services/storage.service'
 import { validateImageFile } from '@/utils/validation'
 
@@ -38,29 +37,6 @@ export async function PATCH(request) {
     if (contentType.includes('multipart/form-data')) {
       const formData = await request.formData()
       if (formData.has('churchName')) patch.church_name = formData.get('churchName').toString()
-
-      if (formData.has('worshipAudioEnabled')) {
-        patch.worship_audio_enabled = formData.get('worshipAudioEnabled') === 'true'
-      }
-      if (formData.has('worshipAudioVolume')) {
-        patch.worship_audio_volume = Math.min(100, Math.max(0, Number(formData.get('worshipAudioVolume')) || 0))
-      }
-
-      const worshipAudio = formData.get('worshipAudio')
-      if (worshipAudio && worshipAudio.size > 0) {
-        if (worshipAudio.type !== 'audio/mpeg' && !worshipAudio.name.toLowerCase().endsWith('.mp3')) {
-          return NextResponse.json({ error: 'Selecciona un archivo MP3.' }, { status: 400 })
-        }
-        if (worshipAudio.size > 60 * 1024 * 1024) {
-          return NextResponse.json({ error: 'El audio no debe superar 60MB.' }, { status: 400 })
-        }
-
-        const currentSettings = await getSettings(supabaseAdmin)
-        if (currentSettings.worship_audio_url) {
-          await deleteImageByUrl(supabaseAdmin, BUCKETS.worshipAudio, currentSettings.worship_audio_url)
-        }
-        patch.worship_audio_url = await uploadWorshipAudio(supabaseAdmin, worshipAudio)
-      }
 
       const logo = formData.get('logo')
       if (logo && logo.size > 0) {
