@@ -45,8 +45,13 @@ npm install
      `settings`, `push_subscriptions`.
    - El índice único parcial anti-doble-reserva.
    - Row Level Security (RLS) y las funciones RPC públicas.
-   - Los buckets de Storage (`flyers`, `weekly-images`, `branding`).
+   - Los buckets de Storage (`flyers`, `weekly-images`, `branding`, `worship-audio`).
    - Una fila inicial en `settings` con Panamá (+507) como país por defecto.
+
+> Si el proyecto ya fue creado antes de agregar música de fondo, ejecuta además
+> [`sql/add_worship_audio_settings.sql`](sql/add_worship_audio_settings.sql) una sola vez en el
+> SQL Editor. Esta migración agrega las columnas de configuración del audio y crea el bucket
+> público `worship-audio`.
 
 ## 6. Tablas (resumen del modelo)
 
@@ -57,7 +62,7 @@ npm install
 | `weekly_themes` | Temas por semana laboral, vinculados a un mes |
 | `reservations` | Reservas de los hermanos; único índice activo por `(mes, fecha)` |
 | `reminders` | Recordatorio generado automáticamente al reservar |
-| `settings` | Fila única: iglesia, país por defecto, plantillas de WhatsApp |
+| `settings` | Fila única: iglesia, país, plantillas de WhatsApp y configuración del audio |
 | `push_subscriptions` | Suscripciones Web Push de administradores |
 
 ## 7. Row Level Security (RLS)
@@ -74,9 +79,10 @@ npm install
 
 ## 8. Storage
 
-Los buckets `flyers`, `weekly-images` y `branding` se crean como públicos (lectura). Las
-subidas/eliminaciones solo ocurren desde el servidor (Service Role), con validación de tipo MIME,
-extensión y tamaño máximo (5MB) en `utils/validation.js`.
+Los buckets `flyers`, `weekly-images`, `branding` y `worship-audio` se crean como públicos
+(lectura). Las subidas y eliminaciones solo ocurren desde el servidor (Service Role), con
+validación de tipo MIME, extensión y tamaño máximo. Las imágenes permiten hasta 5MB; el MP3
+de música de fondo permite hasta 60MB.
 
 ## 9. Authentication y creación del primer administrador
 
@@ -198,6 +204,20 @@ uno permite enviar el WhatsApp y luego marcarlo como enviado (guarda fecha, hora
 - Iconos en `public/icons/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`,
   `apple-touch-icon.png`).
 
+## 27. Música de fondo configurable
+
+Desde `/admin/settings` → **Música de fondo** puedes:
+
+- Activar o desactivar la reproducción.
+- Ajustar el volumen.
+- Subir un archivo MP3 personalizado.
+- Eliminar el archivo personalizado para liberar espacio en Storage.
+
+La configuración se guarda en `settings` y el reproductor usa el MP3 personalizado cuando existe;
+si no existe, utiliza `public/worship-background.mp3` como respaldo. Los navegadores móviles
+pueden requerir el primer toque en la pantalla de bienvenida antes de iniciar audio. Una vez
+iniciado, se reproduce continuamente mientras el app permanezca abierta.
+
 ## 22. iPhone
 
 - Instalación: Safari → **Compartir** → **Agregar a pantalla de inicio** (se muestra un aviso en
@@ -255,6 +275,7 @@ lib/                     Clientes de Supabase y constantes
 services/                Acceso a datos (una función = una operación de negocio)
 utils/                   phone.js, date.js, validation.js (sin lógica atada a un país)
 sql/schema.sql           Esquema completo, RLS, funciones RPC, seeds
-public/                  Manifest, Service Worker, iconos
+sql/add_worship_audio_settings.sql  Migración para proyectos creados antes del audio configurable
+public/                  Manifest, Service Worker, iconos, imagen del templo y audio base
 scripts/generate-icons.js  Generador de iconos PWA sin dependencias
 ```
