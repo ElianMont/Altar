@@ -13,12 +13,19 @@ export async function DELETE() {
   try {
     const currentSettings = await getSettings(supabaseAdmin)
 
-    if (currentSettings.worship_audio_url) {
-      try {
-        await deleteImageByUrl(supabaseAdmin, BUCKETS.worshipAudio, currentSettings.worship_audio_url)
-      } catch (storageError) {
-        console.warn('No se pudo eliminar el MP3 de Supabase Storage:', storageError)
-      }
+    if (!currentSettings.worship_audio_url) {
+      return NextResponse.json({
+        settings: {
+          worship_audio_url: null,
+          worship_audio_enabled: false,
+        },
+      })
+    }
+
+    try {
+      await deleteImageByUrl(supabaseAdmin, BUCKETS.worshipAudio, currentSettings.worship_audio_url)
+    } catch (storageError) {
+      console.warn('No se pudo eliminar el MP3 de Supabase Storage:', storageError)
     }
 
     const { data: settings, error: updateError } = await supabaseAdmin
@@ -41,7 +48,16 @@ export async function DELETE() {
           { status: 409 }
         )
       }
-      throw updateError
+      console.error('Supabase settings update failed:', updateError)
+      return NextResponse.json(
+        {
+          error: 'No se pudo actualizar la configuración.',
+          supabaseCode: updateError.code ?? null,
+          supabaseMessage: updateError.message ?? null,
+          supabaseDetails: updateError.details ?? null,
+        },
+        { status: 500 }
+      )
     }
 
     return NextResponse.json({ settings })
