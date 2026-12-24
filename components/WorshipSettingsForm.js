@@ -164,6 +164,9 @@ export default function WorshipSettingsForm({ settings }) {
         })
         const prepared = await prepareResponse.json()
         if (!prepareResponse.ok) {
+          if (prepared.migrationRequired) {
+            setMigrationRequired(true)
+          }
           setServerError(prepared.error || 'No se pudo preparar el audio.')
           return
         }

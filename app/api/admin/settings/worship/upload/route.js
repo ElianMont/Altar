@@ -45,7 +45,18 @@ export async function POST(request) {
       .from(BUCKETS.worshipAudio)
       .createSignedUploadUrl(storagePath)
 
-    if (error) throw error
+    if (error) {
+      if (error.statusCode === '404' || error.code === 'InvalidRequest') {
+        return NextResponse.json(
+          {
+            error: 'El bucket worship-audio no existe. Ejecuta sql/add_worship_audio_settings.sql en Supabase.',
+            migrationRequired: true,
+          },
+          { status: 409 }
+        )
+      }
+      throw error
+    }
 
     const { data: publicData } = supabaseAdmin.storage
       .from(BUCKETS.worshipAudio)
@@ -59,6 +70,15 @@ export async function POST(request) {
       contentType,
     })
   } catch (error) {
-    return handleUnexpectedError(error, 'No se pudo preparar la subida del audio.')
+    console.error('Worship upload prepare failed:', error)
+    return NextResponse.json(
+      {
+        error: 'No se pudo preparar la subida del audio.',
+        supabaseCode: error?.code ?? null,
+        supabaseMessage: error?.message ?? null,
+        supabaseDetails: error?.details ?? null,
+      },
+      { status: 500 }
+    )
   }
 }
