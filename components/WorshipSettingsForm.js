@@ -13,8 +13,9 @@ export default function WorshipSettingsForm({ settings }) {
   const [removing, setRemoving] = useState(false)
 
   async function handleRemove() {
-    if (!settings.worship_audio_url) return
-    const confirmed = window.confirm('¿Eliminar el audio personalizado? Se liberará el archivo y quedará sin música.')
+    const confirmed = window.confirm(
+      '¿Eliminar la música de fondo? Se desactivará el audio y se liberará el archivo personalizado si existe.'
+    )
     if (!confirmed) return
 
     setRemoving(true)
@@ -146,7 +147,17 @@ export default function WorshipSettingsForm({ settings }) {
             </button>
           </div>
         ) : (
-          <p className="mt-2 text-xs text-navy-400">Sin archivo personalizado se usa el audio actual.</p>
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2">
+            <p className="text-xs font-bold text-navy-600">Usando el audio base configurado.</p>
+            <button
+              type="button"
+              onClick={handleRemove}
+              disabled={removing}
+              className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-extrabold text-red-600 disabled:opacity-60"
+            >
+              {removing ? 'Eliminando...' : 'Eliminar música'}
+            </button>
+          </div>
         )}
       </div>
 

@@ -81,10 +81,11 @@ export async function PATCH(request) {
         }
         patch.worship_audio_url = null
         patch.worship_audio_enabled = false
+      } else {
+        patch = Object.fromEntries(
+          Object.entries(body ?? {}).filter(([key]) => ALLOWED_FIELDS.includes(key))
+        )
       }
-      patch = Object.fromEntries(
-        Object.entries(body ?? {}).filter(([key]) => ALLOWED_FIELDS.includes(key))
-      )
     }
 
     if (Object.keys(patch).length === 0) {

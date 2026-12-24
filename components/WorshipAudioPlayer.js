@@ -57,27 +57,39 @@ export default function WorshipAudioPlayer() {
       const playPromise = audio.play()
       if (playPromise) {
         playPromise
-          .then(() => window.sessionStorage.setItem('altar-worship-playing', 'true'))
+          .then(() => {
+            window.sessionStorage.setItem('altar-worship-playing', 'true')
+          })
           .catch(() => {})
       }
     }
 
     // Safari/iOS requiere una interacción del usuario; el elemento solo se
     // prepara aquí y comienza desde el primer toque de la bienvenida.
-    window.addEventListener('pointerdown', startPlayback, { once: true })
-    window.addEventListener('keydown', startPlayback, { once: true })
-    window.addEventListener('touchstart', startPlayback, { once: true })
-
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && audio.paused) startPlayback()
+      if (
+        document.visibilityState === 'visible'
+        && window.sessionStorage.getItem('altar-worship-playing') === 'true'
+        && audio.paused
+      ) {
+        startPlayback()
+      }
     }
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
+    const handlePageShow = () => {
+      if (
+        window.sessionStorage.getItem('altar-worship-playing') === 'true'
+        && audio.paused
+      ) {
+        startPlayback()
+      }
+    }
+    window.addEventListener('pageshow', handlePageShow)
+
     return () => {
-      window.removeEventListener('pointerdown', startPlayback)
-      window.removeEventListener('keydown', startPlayback)
-      window.removeEventListener('touchstart', startPlayback)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('pageshow', handlePageShow)
     }
   }, [])
 
@@ -106,6 +118,7 @@ export default function WorshipAudioPlayer() {
       src="/worship-background.mp3"
       loop
       autoPlay
+      playsInline
       preload="auto"
       style={{ display: 'none' }}
     />

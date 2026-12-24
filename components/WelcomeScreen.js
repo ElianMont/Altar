@@ -121,33 +121,6 @@ export default function WelcomeScreen() {
       role="dialog"
       aria-modal="true"
       aria-label="Bienvenida al Altar de Oración"
-      onTouchStart={(event) => {
-        event.stopPropagation()
-        const audio = document.querySelector('[data-worship-audio]')
-        if (audio) {
-          audio.muted = false
-          audio.volume = 0.35
-          const playPromise = audio.play()
-          if (playPromise) playPromise.catch(() => {})
-        }
-      }}
-      onClick={() => {
-        const audio = document.querySelector('[data-worship-audio]')
-        if (audio && audio.paused) {
-          audio.muted = false
-          audio.volume = 0.35
-          const playPromise = audio.play()
-          if (playPromise) playPromise.catch(() => {})
-        }
-      }}
-      onPointerDown={() => {
-        const audio = document.querySelector('[data-worship-audio]')
-        if (audio) {
-          audio.muted = false
-          audio.volume = 0.35
-          audio.play().catch(() => {})
-        }
-      }}
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-navy-950 px-5 py-safe-top text-white"
     >
       <div className="absolute inset-x-0 top-0 h-2 bg-gold-400" aria-hidden="true" />
