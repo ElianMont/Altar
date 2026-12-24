@@ -14,6 +14,89 @@ export default function WorshipSettingsForm({ settings }) {
   const [customAudioUrl, setCustomAudioUrl] = useState(settings.worship_audio_url ?? null)
   const [removed, setRemoved] = useState(false)
   const [migrationRequired, setMigrationRequired] = useState(false)
+  const [optimizing, setOptimizing] = useState(false)
+  const [optimizationNote, setOptimizationNote] = useState('')
+
+  async function optimizeWorshipAudio(file) {
+    if (file.size <= 60 * 1024 * 1024) {
+      const probeContext = new (window.AudioContext || window.webkitAudioContext)()
+      try {
+        const probeBuffer = await probeContext.decodeAudioData(await file.arrayBuffer())
+        if (probeBuffer.duration <= 20 * 60) {
+          await probeContext.close()
+          return file
+        }
+      } catch {
+        await probeContext.close()
+        throw new Error('No se pudo leer el archivo MP3.')
+      }
+      await probeContext.close()
+    }
+
+    setOptimizing(true)
+    setOptimizationNote('Optimizing MP3...')
+
+    let context
+    try {
+      context = new (window.AudioContext || window.webkitAudioContext)()
+      const decoded = await context.decodeAudioData(await file.arrayBuffer())
+      const maxDuration = 20 * 60
+      const targetSampleRate = 24000
+      const sourceSampleCount = Math.ceil(Math.min(decoded.duration, maxDuration) * decoded.sampleRate)
+      const channelCount = decoded.numberOfChannels
+      const mono = new Float32Array(sourceSampleCount)
+
+      for (let index = 0; index < sourceSampleCount; index += 1) {
+        let sample = 0
+        for (let channel = 0; channel < channelCount; channel += 1) {
+          sample += decoded.getChannelData(channel)[index] || 0
+        }
+        mono[index] = sample / channelCount
+      }
+
+      const resampledLength = Math.ceil((sourceSampleCount / decoded.sampleRate) * targetSampleRate)
+      const resampled = new Float32Array(resampledLength)
+      for (let index = 0; index < resampledLength; index += 1) {
+        const sourceIndex = Math.min(sourceSampleCount - 1, Math.round(index * decoded.sampleRate / targetSampleRate))
+        resampled[index] = mono[sourceIndex]
+      }
+
+      const lamejsModule = await import('lamejs')
+      const Mp3Encoder = lamejsModule.Mp3Encoder || lamejsModule.default?.Mp3Encoder
+      if (!Mp3Encoder) throw new Error('No se pudo cargar el optimizador MP3.')
+
+      const encoder = new Mp3Encoder(1, targetSampleRate, 64)
+      const encodedChunks = []
+      const chunkSize = 1152
+
+      for (let index = 0; index < resampled.length; index += chunkSize) {
+        const chunk = resampled.subarray(index, index + chunkSize)
+        const pcm = new Int16Array(chunk.length)
+        for (let sampleIndex = 0; sampleIndex < chunk.length; sampleIndex += 1) {
+          const value = Math.max(-1, Math.min(1, chunk[sampleIndex]))
+          pcm[sampleIndex] = value < 0 ? value * 32768 : value * 32767
+        }
+        const encoded = encoder.encodeBuffer(pcm)
+        if (encoded.length > 0) encodedChunks.push(encoded)
+      }
+
+      const endChunk = encoder.flush()
+      if (endChunk.length > 0) encodedChunks.push(endChunk)
+
+      const optimizedFile = new File(
+        encodedChunks,
+        `worship-optimized-${Date.now()}.mp3`,
+        { type: 'audio/mpeg' }
+      )
+      setOptimizationNote(
+        `Optimizado: ${Math.ceil(decoded.duration <= maxDuration ? decoded.duration : maxDuration)} segundos`
+      )
+      return optimizedFile
+    } finally {
+      if (context) await context.close()
+      setOptimizing(false)
+    }
+  }
 
   async function handleRemove() {
     const confirmed = window.confirm(
@@ -65,13 +148,18 @@ export default function WorshipSettingsForm({ settings }) {
       let result
 
       if (audioFile) {
+        const optimizedFile = await optimizeWorshipAudio(audioFile)
+        if (optimizedFile.size > 60 * 1024 * 1024) {
+          setServerError('No se pudo ajustar el audio a menos de 60MB.')
+          return
+        }
         const prepareResponse = await fetch('/api/admin/settings/worship/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            fileName: audioFile.name,
-            contentType: audioFile.type,
-            fileSize: audioFile.size,
+            fileName: optimizedFile.name,
+            contentType: optimizedFile.type,
+            fileSize: optimizedFile.size,
           }),
         })
         const prepared = await prepareResponse.json()
@@ -83,7 +171,7 @@ export default function WorshipSettingsForm({ settings }) {
         const uploadResponse = await fetch(prepared.signedUrl, {
           method: 'PUT',
           headers: { 'Content-Type': prepared.contentType },
-          body: audioFile,
+          body: optimizedFile,
         })
         if (!uploadResponse.ok) {
           setServerError('No se pudo subir el MP3 a Supabase Storage.')
@@ -181,6 +269,11 @@ export default function WorshipSettingsForm({ settings }) {
           onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)}
           className="w-full rounded-xl border-2 border-navy-200 bg-white px-3 py-2.5 text-sm text-navy-700"
         />
+        {optimizing ? (
+          <p className="mt-2 text-xs font-bold text-navy-600">Optimizando MP3 para móvil...</p>
+        ) : optimizationNote ? (
+          <p className="mt-2 text-xs font-bold text-emerald-700">{optimizationNote}</p>
+        ) : null}
         {customAudioUrl ? (
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
             <p className="text-xs font-bold text-emerald-700">Audio personalizado activo.</p>
