@@ -36,7 +36,8 @@ export async function deleteImageByUrl(supabaseAdmin, bucket, publicUrl) {
   if (index === -1) return
 
   const filePath = publicUrl.slice(index + marker.length)
-  await supabaseAdmin.storage.from(bucket).remove([filePath])
+  const { error } = await supabaseAdmin.storage.from(bucket).remove([filePath])
+  if (error) throw error
 }
 
 export async function uploadFlyer(supabaseAdmin, file, altarMonthId) {

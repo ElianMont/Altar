@@ -13,6 +13,7 @@ export default function WorshipSettingsForm({ settings }) {
   const [removing, setRemoving] = useState(false)
   const [customAudioUrl, setCustomAudioUrl] = useState(settings.worship_audio_url ?? null)
   const [removed, setRemoved] = useState(false)
+  const [migrationRequired, setMigrationRequired] = useState(false)
 
   async function handleRemove() {
     const confirmed = window.confirm(
@@ -28,7 +29,10 @@ export default function WorshipSettingsForm({ settings }) {
       })
       const result = await response.json()
       if (!response.ok) {
-        setServerError(result.error || 'No se pudo eliminar el audio.')
+        if (result.migrationRequired) {
+          setMigrationRequired(true)
+        }
+        setServerError(result.error || 'No se pudo completar la eliminación.')
         return
       }
       setEnabled(false)
@@ -37,6 +41,7 @@ export default function WorshipSettingsForm({ settings }) {
       setAudioFile(null)
       setServerError('')
       setRemoved(true)
+      setSaved(true)
       window.dispatchEvent(new CustomEvent('altar-worship-settings-updated', {
         detail: { enabled: false, volume, audioUrl: null },
       }))
@@ -100,6 +105,11 @@ export default function WorshipSettingsForm({ settings }) {
       </div>
 
       <ErrorBanner message={serverError} />
+      {migrationRequired ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          Ejecuta <code>sql/add_worship_audio_settings.sql</code> en Supabase SQL Editor y vuelve a intentarlo.
+        </div>
+      ) : null}
 
       <label className="flex cursor-pointer items-center justify-between rounded-xl border border-navy-100 bg-navy-50 px-4 py-3">
         <div>
