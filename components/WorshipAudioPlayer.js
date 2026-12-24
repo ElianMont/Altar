@@ -62,10 +62,8 @@ export default function WorshipAudioPlayer() {
       }
     }
 
-    // Algunos navegadores permiten reproducir al cargar; si no lo permiten,
-    // el primer toque o tecla inicia el audio con sonido sin esperar un botón.
-    startPlayback()
-
+    // Safari/iOS requiere una interacción del usuario; el elemento solo se
+    // prepara aquí y comienza desde el primer toque de la bienvenida.
     window.addEventListener('pointerdown', startPlayback, { once: true })
     window.addEventListener('keydown', startPlayback, { once: true })
     window.addEventListener('touchstart', startPlayback, { once: true })

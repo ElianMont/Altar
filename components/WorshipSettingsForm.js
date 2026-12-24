@@ -10,6 +10,35 @@ export default function WorshipSettingsForm({ settings }) {
   const [serverError, setServerError] = useState('')
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+  const [removing, setRemoving] = useState(false)
+
+  async function handleRemove() {
+    if (!settings.worship_audio_url) return
+    const confirmed = window.confirm('¿Eliminar el audio personalizado? Se liberará el archivo y quedará sin música.')
+    if (!confirmed) return
+
+    setRemoving(true)
+    setServerError('')
+    try {
+      const response = await fetch('/api/admin/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ worship_audio_remove: true }),
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        setServerError(result.error || 'No se pudo eliminar el audio.')
+        return
+      }
+      setEnabled(false)
+      setSaved(false)
+      window.location.reload()
+    } catch {
+      setServerError('Ocurrió un error de conexión.')
+    } finally {
+      setRemoving(false)
+    }
+  }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -105,7 +134,17 @@ export default function WorshipSettingsForm({ settings }) {
           className="w-full rounded-xl border-2 border-navy-200 bg-white px-3 py-2.5 text-sm text-navy-700"
         />
         {settings.worship_audio_url ? (
-          <p className="mt-2 text-xs text-emerald-700">Ya existe un audio personalizado configurado.</p>
+          <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
+            <p className="text-xs font-bold text-emerald-700">Audio personalizado activo.</p>
+            <button
+              type="button"
+              onClick={handleRemove}
+              disabled={removing}
+              className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-extrabold text-red-600 disabled:opacity-60"
+            >
+              {removing ? 'Eliminando...' : 'Eliminar audio'}
+            </button>
+          </div>
         ) : (
           <p className="mt-2 text-xs text-navy-400">Sin archivo personalizado se usa el audio actual.</p>
         )}

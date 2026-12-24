@@ -1,4 +1,4 @@
-const CACHE_NAME = 'altar-oracion-v2'
+const CACHE_NAME = 'altar-oracion-v3'
 const OFFLINE_URL = '/'
 const PRECACHE_URLS = ['/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
@@ -28,6 +28,10 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url)
   if (url.pathname.startsWith('/api/')) return
+  if (url.pathname.includes('/worship-background.mp3') || url.pathname.includes('/worship-audio/')) {
+    event.respondWith(fetch(request).catch(() => new Response('', { status: 503 })))
+    return
+  }
 
   if (isImmutableBuildAsset(url)) {
     event.respondWith(

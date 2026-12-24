@@ -74,6 +74,14 @@ export async function PATCH(request) {
       }
     } else {
       const body = await request.json()
+      if (body?.worship_audio_remove === true) {
+        const currentSettings = await getSettings(supabaseAdmin)
+        if (currentSettings.worship_audio_url) {
+          await deleteImageByUrl(supabaseAdmin, BUCKETS.worshipAudio, currentSettings.worship_audio_url)
+        }
+        patch.worship_audio_url = null
+        patch.worship_audio_enabled = false
+      }
       patch = Object.fromEntries(
         Object.entries(body ?? {}).filter(([key]) => ALLOWED_FIELDS.includes(key))
       )
