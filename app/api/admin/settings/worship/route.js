@@ -14,27 +14,24 @@ export async function DELETE() {
     const currentSettings = await getSettings(supabaseAdmin)
 
     if (currentSettings.worship_audio_url) {
-      await deleteImageByUrl(supabaseAdmin, BUCKETS.worshipAudio, currentSettings.worship_audio_url)
+      try {
+        await deleteImageByUrl(supabaseAdmin, BUCKETS.worshipAudio, currentSettings.worship_audio_url)
+      } catch (storageError) {
+        console.warn('No se pudo eliminar el MP3 de Supabase Storage:', storageError)
+      }
     }
 
-    let settings
-    try {
-      settings = await updateSettings(supabaseAdmin, {
+    const { data: settings, error: updateError } = await supabaseAdmin
+      .from('settings')
+      .update({
         worship_audio_url: null,
         worship_audio_enabled: false,
       })
-    } catch (updateError) {
-      if (updateError.code === '42703') {
-        return NextResponse.json(
-          {
-            error: 'La base de datos necesita la migración del audio. Ejecuta sql/add_worship_audio_settings.sql en Supabase.',
-            migrationRequired: true,
-          },
-          { status: 409 }
-        )
-      }
-      throw updateError
-    }
+      .eq('id', true)
+      .select()
+      .single()
+
+    if (updateError) throw updateError
 
     return NextResponse.json({ settings })
   } catch (error) {
