@@ -18,7 +18,6 @@ export default function WorshipAudioPlayer() {
       : 0.35
     audio.volume = initialVolume
     audio.loop = true
-    audio.load()
 
     const startPlayback = () => {
       audio.muted = false

@@ -163,7 +163,6 @@ export default function WelcomeScreen() {
             if (audio) {
               audio.muted = false
               audio.volume = 0.35
-              audio.load()
               const playPromise = audio.play()
               if (playPromise) playPromise.catch(() => {})
             }
