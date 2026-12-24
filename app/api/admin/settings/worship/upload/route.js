@@ -25,8 +25,8 @@ export async function POST(request) {
     if (!Number.isFinite(fileSize) || fileSize <= 0) {
       return NextResponse.json({ error: 'No se pudo validar el tamaño del archivo.' }, { status: 400 })
     }
-    if (fileSize > 60 * 1024 * 1024) {
-      return NextResponse.json({ error: 'El audio no debe superar 60MB.' }, { status: 400 })
+    if (fileSize > 150 * 1024 * 1024) {
+      return NextResponse.json({ error: 'El audio no debe superar 150MB.' }, { status: 400 })
     }
 
     const safeName = fileName.replace(/[^a-zA-Z0-9._-]/g, '-')

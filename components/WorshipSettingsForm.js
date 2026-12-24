@@ -18,82 +18,76 @@ export default function WorshipSettingsForm({ settings }) {
   const [optimizationNote, setOptimizationNote] = useState('')
 
   async function optimizeWorshipAudio(file) {
-    if (file.size <= 60 * 1024 * 1024) {
-      const probeContext = new (window.AudioContext || window.webkitAudioContext)()
-      try {
-        const probeBuffer = await probeContext.decodeAudioData(await file.arrayBuffer())
-        if (probeBuffer.duration <= 20 * 60) {
-          await probeContext.close()
-          return file
-        }
-      } catch {
-        await probeContext.close()
-        throw new Error('No se pudo leer el archivo MP3.')
-      }
-      await probeContext.close()
-    }
-
     setOptimizing(true)
     setOptimizationNote('Optimizing MP3...')
-
-    let context
+    
     try {
-      context = new (window.AudioContext || window.webkitAudioContext)()
-      const decoded = await context.decodeAudioData(await file.arrayBuffer())
+      const bytes = new Uint8Array(await file.arrayBuffer())
       const maxDuration = 20 * 60
-      const targetSampleRate = 24000
-      const sourceSampleCount = Math.ceil(Math.min(decoded.duration, maxDuration) * decoded.sampleRate)
-      const channelCount = decoded.numberOfChannels
-      const mono = new Float32Array(sourceSampleCount)
+      let tagEnd = 0
 
-      for (let index = 0; index < sourceSampleCount; index += 1) {
-        let sample = 0
-        for (let channel = 0; channel < channelCount; channel += 1) {
-          sample += decoded.getChannelData(channel)[index] || 0
+      if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+        const tagSize = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f)
+        tagEnd = 10 + tagSize
+      }
+
+      const bitrateTable = [
+        [],
+        [0,32,40,48,56,64,80,96,112,128,160,192,224,256,320,0],
+        [0,8,16,24,32,40,48,56,64,80,96,112,128,144,160,0],
+      ]
+      const sampleRates = [[44100,48000,32000,0],[22050,24000,16000,0],[11025,12000,8000,0]]
+      const copiedChunks = [bytes.slice(0, tagEnd)]
+      let position = tagEnd
+      let durationSeconds = 0
+      let frameCount = 0
+
+      while (position + 4 < bytes.length && durationSeconds < maxDuration) {
+        if (bytes[position] !== 0xff || (bytes[position + 1] & 0xe0) !== 0xe0) {
+          position += 1
+          continue
         }
-        mono[index] = sample / channelCount
-      }
 
-      const resampledLength = Math.ceil((sourceSampleCount / decoded.sampleRate) * targetSampleRate)
-      const resampled = new Float32Array(resampledLength)
-      for (let index = 0; index < resampledLength; index += 1) {
-        const sourceIndex = Math.min(sourceSampleCount - 1, Math.round(index * decoded.sampleRate / targetSampleRate))
-        resampled[index] = mono[sourceIndex]
-      }
+        const versionBits = (bytes[position + 1] >> 3) & 3
+        const layerBits = (bytes[position + 1] >> 1) & 3
+        const bitrateIndex = (bytes[position + 2] >> 4) & 0xf
+        const sampleIndex = (bytes[position + 2] >> 2) & 3
 
-      const lamejsModule = await import('lamejs')
-      const Mp3Encoder = lamejsModule.Mp3Encoder || lamejsModule.default?.Mp3Encoder
-      if (!Mp3Encoder) throw new Error('No se pudo cargar el optimizador MP3.')
-
-      const encoder = new Mp3Encoder(1, targetSampleRate, 64)
-      const encodedChunks = []
-      const chunkSize = 1152
-
-      for (let index = 0; index < resampled.length; index += chunkSize) {
-        const chunk = resampled.subarray(index, index + chunkSize)
-        const pcm = new Int16Array(chunk.length)
-        for (let sampleIndex = 0; sampleIndex < chunk.length; sampleIndex += 1) {
-          const value = Math.max(-1, Math.min(1, chunk[sampleIndex]))
-          pcm[sampleIndex] = value < 0 ? value * 32768 : value * 32767
+        if (versionBits === 1 || layerBits !== 1 || bitrateIndex === 0 || bitrateIndex === 15 || sampleIndex === 3) {
+          position += 1
+          continue
         }
-        const encoded = encoder.encodeBuffer(pcm)
-        if (encoded.length > 0) encodedChunks.push(encoded)
+
+        // MPEG 2 y 2.5 comparten la misma tabla de bitrates en Layer III
+        const versionRow = versionBits === 3 ? 1 : 2
+        const bitrate = bitrateTable[versionRow]?.[bitrateIndex] || 0
+        const sampleRate = sampleRates[versionBits === 3 ? 0 : versionBits === 2 ? 1 : 2]?.[sampleIndex] || 0
+        if (!bitrate || !sampleRate) {
+          position += 1
+          continue
+        }
+
+        const frameLength = versionBits === 3
+          ? Math.floor((144 * bitrate * 1000) / sampleRate) + ((bytes[position + 2] & 2) ? 1 : 0)
+          : Math.floor((72 * bitrate * 1000) / sampleRate) + ((bytes[position + 2] & 2) ? 1 : 0)
+        if (frameLength <= 0 || position + frameLength > bytes.length) break
+
+        copiedChunks.push(bytes.slice(position, position + frameLength))
+        frameCount += 1
+        durationSeconds += versionBits === 3 ? 1152 / sampleRate : 576 / sampleRate
+        position += frameLength
       }
 
-      const endChunk = encoder.flush()
-      if (endChunk.length > 0) encodedChunks.push(endChunk)
+      if (frameCount === 0) return file
 
       const optimizedFile = new File(
-        encodedChunks,
+        copiedChunks,
         `worship-optimized-${Date.now()}.mp3`,
         { type: 'audio/mpeg' }
       )
-      setOptimizationNote(
-        `Optimizado: ${Math.ceil(decoded.duration <= maxDuration ? decoded.duration : maxDuration)} segundos`
-      )
+      setOptimizationNote(`Optimizado: ${Math.ceil(durationSeconds)} segundos`)
       return optimizedFile
     } finally {
-      if (context) await context.close()
       setOptimizing(false)
     }
   }
@@ -148,17 +142,18 @@ export default function WorshipSettingsForm({ settings }) {
       let result
 
       if (audioFile) {
-        if (audioFile.size > 60 * 1024 * 1024) {
-          setServerError('El audio no debe superar 60MB.')
+        const optimizedFile = await optimizeWorshipAudio(audioFile)
+        if (optimizedFile.size > 60 * 1024 * 1024) {
+          setServerError('No se pudo ajustar el audio a menos de 60MB.')
           return
         }
         const prepareResponse = await fetch('/api/admin/settings/worship/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            fileName: audioFile.name,
-            contentType: audioFile.type,
-            fileSize: audioFile.size,
+            fileName: optimizedFile.name,
+            contentType: optimizedFile.type,
+            fileSize: optimizedFile.size,
           }),
         })
         const prepared = await prepareResponse.json()
@@ -173,7 +168,7 @@ export default function WorshipSettingsForm({ settings }) {
         const uploadResponse = await fetch(prepared.signedUrl, {
           method: 'PUT',
           headers: { 'Content-Type': prepared.contentType },
-          body: audioFile,
+          body: optimizedFile,
         })
         if (!uploadResponse.ok) {
           setServerError('No se pudo subir el MP3 a Supabase Storage.')
