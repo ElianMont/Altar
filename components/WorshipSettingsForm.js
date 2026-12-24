@@ -12,6 +12,7 @@ export default function WorshipSettingsForm({ settings }) {
   const [saved, setSaved] = useState(false)
   const [removing, setRemoving] = useState(false)
   const [customAudioUrl, setCustomAudioUrl] = useState(settings.worship_audio_url ?? null)
+  const [removed, setRemoved] = useState(false)
 
   async function handleRemove() {
     const confirmed = window.confirm(
@@ -22,10 +23,8 @@ export default function WorshipSettingsForm({ settings }) {
     setRemoving(true)
     setServerError('')
     try {
-      const response = await fetch('/api/admin/settings', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ worship_audio_remove: true }),
+      const response = await fetch('/api/admin/settings/worship', {
+        method: 'DELETE',
       })
       const result = await response.json()
       if (!response.ok) {
@@ -37,7 +36,7 @@ export default function WorshipSettingsForm({ settings }) {
       setCustomAudioUrl(null)
       setAudioFile(null)
       setServerError('')
-      setSaved(false)
+      setRemoved(true)
       window.dispatchEvent(new CustomEvent('altar-worship-settings-updated', {
         detail: { enabled: false, volume, audioUrl: null },
       }))
@@ -155,7 +154,9 @@ export default function WorshipSettingsForm({ settings }) {
           </div>
         ) : (
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-navy-100 bg-navy-50 px-3 py-2">
-            <p className="text-xs font-bold text-navy-600">Usando el audio base configurado.</p>
+            <p className="text-xs font-bold text-navy-600">
+              {removed ? 'Música eliminada y desactivada.' : 'Usando el audio base configurado.'}
+            </p>
             <button
               type="button"
               onClick={handleRemove}

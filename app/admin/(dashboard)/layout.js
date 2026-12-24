@@ -1,5 +1,6 @@
 import AdminSidebar from '@/components/AdminSidebar'
 import AdminNotifications from '@/components/AdminNotifications'
+import { APP_VERSION } from '@/lib/constants'
 
 export const metadata = {
   title: 'Administración · Altar de Oración',
@@ -19,7 +20,12 @@ export default function AdminLayout({ children }) {
             <div className="hidden h-5 w-px bg-navy-100 sm:block" />
             <p className="hidden text-sm font-bold text-navy-700 sm:block">Administración</p>
           </div>
-          <AdminNotifications />
+          <div className="flex items-center gap-2">
+            <span className="rounded-full border border-navy-200 bg-navy-50 px-2 py-1 text-[0.62rem] font-extrabold text-navy-700 md:hidden">
+              v{APP_VERSION}
+            </span>
+            <AdminNotifications />
+          </div>
         </header>
 
         <main className="w-full flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
