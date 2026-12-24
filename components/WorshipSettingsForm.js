@@ -148,18 +148,17 @@ export default function WorshipSettingsForm({ settings }) {
       let result
 
       if (audioFile) {
-        const optimizedFile = await optimizeWorshipAudio(audioFile)
-        if (optimizedFile.size > 60 * 1024 * 1024) {
-          setServerError('No se pudo ajustar el audio a menos de 60MB.')
+        if (audioFile.size > 60 * 1024 * 1024) {
+          setServerError('El audio no debe superar 60MB.')
           return
         }
         const prepareResponse = await fetch('/api/admin/settings/worship/upload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            fileName: optimizedFile.name,
-            contentType: optimizedFile.type,
-            fileSize: optimizedFile.size,
+            fileName: audioFile.name,
+            contentType: audioFile.type,
+            fileSize: audioFile.size,
           }),
         })
         const prepared = await prepareResponse.json()
@@ -174,7 +173,7 @@ export default function WorshipSettingsForm({ settings }) {
         const uploadResponse = await fetch(prepared.signedUrl, {
           method: 'PUT',
           headers: { 'Content-Type': prepared.contentType },
-          body: optimizedFile,
+          body: audioFile,
         })
         if (!uploadResponse.ok) {
           setServerError('No se pudo subir el MP3 a Supabase Storage.')
@@ -203,6 +202,9 @@ export default function WorshipSettingsForm({ settings }) {
 
       result = await response.json()
       if (!response.ok) {
+        if (result.migrationRequired) {
+          setMigrationRequired(true)
+        }
         setServerError(result.error || 'No se pudo guardar el audio.')
         return
       }

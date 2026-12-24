@@ -68,8 +68,25 @@ export async function PATCH(request) {
       return NextResponse.json({ error: 'No hay cambios para guardar.' }, { status: 400 })
     }
 
-    const settings = await updateSettings(supabaseAdmin, patch)
-    return NextResponse.json({ settings })
+    try {
+      const settings = await updateSettings(supabaseAdmin, patch)
+      return NextResponse.json({ settings })
+    } catch (updateError) {
+      if (
+        updateError.code === 'PGRST204'
+        || updateError.code === '42703'
+        || String(updateError.message || '').includes('worship_audio')
+      ) {
+        return NextResponse.json(
+          {
+            error: 'La base de datos necesita la migración de audio. Ejecuta sql/add_worship_audio_settings.sql en Supabase.',
+            migrationRequired: true,
+          },
+          { status: 409 }
+        )
+      }
+      throw updateError
+    }
   } catch (error) {
     return handleUnexpectedError(error, 'No se pudo actualizar la configuración.')
   }
