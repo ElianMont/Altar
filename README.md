@@ -218,6 +218,14 @@ si no existe, utiliza `public/worship-background.mp3` como respaldo. Los navegad
 pueden requerir el primer toque en la pantalla de bienvenida antes de iniciar audio. Una vez
 iniciado, se reproduce continuamente mientras el app permanezca abierta.
 
+## Política de versiones
+
+- Cada modificación realizada en el proyecto debe actualizar la versión antes de ser publicada.
+- La versión visible en el panel de Administración debe coincidir con `package.json`,
+  `package-lock.json` y `APP_VERSION`.
+- Para publicar una versión: actualiza la versión, compila con `npm run build`, crea un commit,
+  crea el tag correspondiente (`vX.Y.Z`) y súbelo a GitHub junto con el commit.
+
 ## 22. iPhone
 
 - Instalación: Safari → **Compartir** → **Agregar a pantalla de inicio** (se muestra un aviso en

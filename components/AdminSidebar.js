@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
+import { APP_VERSION } from '@/lib/constants'
 
 const LINKS = [
   { href: '/admin', label: 'Dashboard', icon: '▦', exact: true },
@@ -70,6 +71,12 @@ export default function AdminSidebar() {
 
       {/* Logout */}
       <div className="hidden md:mt-auto md:block md:border-t md:border-white/5 md:pt-3">
+        <div className="mb-2 flex items-center justify-between rounded-xl px-3 py-2">
+          <span className="text-[0.6rem] font-bold uppercase tracking-widest text-navy-500">Versión</span>
+          <span className="rounded-lg border border-navy-700 bg-navy-900 px-2 py-1 text-xs font-extrabold text-gold-300">
+            v{APP_VERSION}
+          </span>
+        </div>
         <button
           type="button"
           onClick={handleLogout}
