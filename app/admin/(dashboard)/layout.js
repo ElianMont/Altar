@@ -7,22 +7,24 @@ export const metadata = {
 
 export default function AdminLayout({ children }) {
   return (
-    <div className="flex min-h-screen flex-col-reverse bg-navy-50 md:flex-row md:items-stretch">
+    <div className="min-h-screen bg-navy-50 md:flex md:items-stretch">
       <AdminSidebar />
 
-      <div className="flex flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-navy-100 bg-white/95 px-6 py-3.5 pt-safe-top shadow-sm backdrop-blur-sm">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-navy-100 bg-white px-4 pt-safe-top shadow-[0_1px_8px_rgba(13,28,49,0.05)] sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-navy-950 text-sm">
-              🙏
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-navy-950 text-sm text-gold-300">
+              ✝
             </div>
-            <span className="text-navy-300">/</span>
-            <p className="text-sm font-semibold text-navy-700">Administración</p>
+            <div className="hidden h-5 w-px bg-navy-100 sm:block" />
+            <p className="hidden text-sm font-bold text-navy-700 sm:block">Administración</p>
           </div>
           <AdminNotifications />
         </header>
 
-        <main className="w-full flex-1 px-4 py-6 md:px-6">{children}</main>
+        <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-[1180px]">{children}</div>
+        </main>
       </div>
     </div>
   )

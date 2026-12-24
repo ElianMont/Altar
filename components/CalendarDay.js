@@ -5,14 +5,14 @@ export default function CalendarDay({ isoDate, status, isSelected, isPast, onSel
   const isReserved = status === 'reserved'
   const isDisabled = isReserved || isPast
 
-  let containerClasses = 'flex flex-col items-center justify-center gap-1.5 rounded-xl px-1 py-3 text-center transition-all duration-150 active:scale-95 select-none'
+  let containerClasses = 'flex aspect-square flex-col items-center justify-center gap-1.5 rounded-2xl border px-1 py-2 text-center transition-all duration-150 active:scale-[0.96] select-none'
 
   if (isSelected) {
-    containerClasses += ' bg-navy-800 shadow-md'
+    containerClasses += ' border-navy-900 bg-navy-900 shadow-lg shadow-navy-900/20'
   } else if (isDisabled) {
-    containerClasses += ' bg-navy-50 cursor-not-allowed opacity-60'
+    containerClasses += ' border-navy-100 bg-navy-50/70 cursor-not-allowed'
   } else {
-    containerClasses += ' bg-emerald-50 hover:bg-emerald-100 cursor-pointer'
+    containerClasses += ' border-emerald-100 bg-emerald-50 hover:border-emerald-300 hover:bg-emerald-100 cursor-pointer'
   }
 
   const numberClasses = isSelected

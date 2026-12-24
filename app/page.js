@@ -99,7 +99,13 @@ export default function HomePage() {
         setShowMonthSelector(true)
       } catch {
         if (isMounted) {
-          setError('No se pudo cargar la información. Verifica tu conexión e intenta nuevamente.')
+          const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
+          const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+          setError(
+            !supabaseUrl || !supabaseAnonKey
+              ? 'La aplicación necesita la configuración de Supabase. Completa NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.'
+              : 'No se pudo cargar la información. Verifica tu conexión e intenta nuevamente.'
+          )
         }
       } finally {
         if (isMounted) {
@@ -136,9 +142,11 @@ export default function HomePage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-navy-50" suppressHydrationWarning>
+      <main className="min-h-screen bg-[#f4f6fa]" suppressHydrationWarning>
         <Header />
-        <LoadingSpinner label="Cargando Altar de Oración..." />
+        <div className="flex min-h-[70vh] items-center justify-center">
+          <LoadingSpinner label="Preparando el Altar de Oración..." />
+        </div>
       </main>
     )
   }
@@ -158,7 +166,7 @@ export default function HomePage() {
     return (
       <main className="min-h-screen bg-navy-50" suppressHydrationWarning>
         <Header churchName={churchSettings?.church_name} logoUrl={churchSettings?.logo_url} />
-        <div className="mx-auto max-w-lg space-y-5 px-4 py-5">
+        <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
           <EmptyState
             icon="🗓️"
             title="No hay un mes activo"
@@ -173,7 +181,7 @@ export default function HomePage() {
   const monthLabel = month ? `${getMonthLabel(month.month)} ${month.year}` : ''
 
   return (
-    <main className="min-h-screen bg-navy-50 pb-24" suppressHydrationWarning>
+    <main className="min-h-screen bg-[#f4f6fa] pb-28" suppressHydrationWarning>
       {showMonthSelector && activeMonths.length > 1 ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/45 p-4">
           <div className="w-full max-w-md rounded-2xl border border-navy-200 bg-white p-5 shadow-2xl">
@@ -206,7 +214,7 @@ export default function HomePage() {
         <>
           <Header monthLabel={monthLabel} logoUrl={churchSettings?.logo_url} />
 
-          <div className="mx-auto max-w-lg space-y-5 px-4 py-5">
+          <div className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
             <FlyerCard flyerUrl={month.flyer_url} monthLabel={monthLabel} />
             <MonthlyTheme
               theme={month.monthly_theme}

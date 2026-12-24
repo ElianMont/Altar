@@ -1,5 +1,14 @@
 import './globals.css'
 import ServiceWorkerRegister from '@/components/ServiceWorkerRegister'
+import WelcomeScreen from '@/components/WelcomeScreen'
+import WorshipAudioPlayer from '@/components/WorshipAudioPlayer'
+import { Manrope } from 'next/font/google'
+
+const manrope = Manrope({
+  subsets: ['latin'],
+  variable: '--font-manrope',
+  display: 'swap',
+})
 
 export const metadata = {
   title: 'Altar de Oración',
@@ -29,8 +38,10 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="es" className={manrope.variable} suppressHydrationWarning>
       <body className="min-h-screen bg-navy-50 font-sans text-navy-900 antialiased" suppressHydrationWarning>
+        <WelcomeScreen />
+        <WorshipAudioPlayer />
         {children}
         <ServiceWorkerRegister />
       </body>

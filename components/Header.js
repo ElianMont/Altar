@@ -9,22 +9,25 @@ export default function Header({ churchName, monthLabel, logoUrl }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <header suppressHydrationWarning className="sticky top-0 z-20 border-b border-white/5 bg-navy-950 pt-safe-top text-white">
-      <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
+    <header suppressHydrationWarning className="sticky top-0 z-30 border-b border-navy-800 bg-navy-950 pt-safe-top text-white shadow-[0_4px_16px_rgba(8,15,28,0.16)]">
+      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
         {/* Brand */}
         <div className="flex items-center gap-3">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={churchName} className="h-10 w-10 rounded-xl object-cover ring-1 ring-white/15 shadow-lg" />
+            <img src={logoUrl} alt={churchName} className="h-11 w-11 rounded-2xl object-cover ring-1 ring-white/20 shadow-lg" />
           ) : (
-            <div suppressHydrationWarning className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-white/15 to-white/5 text-xl shadow-lg ring-1 ring-white/10">
-              <span>🙏</span>
+            <div suppressHydrationWarning className="flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-gold-300 bg-navy-800 text-xl shadow-lg shadow-black/20">
+              <span aria-hidden="true">✝</span>
             </div>
           )}
           <div>
-            <h1 className="text-[0.9rem] font-extrabold leading-tight tracking-tight">Altar de Oración</h1>
+            <p className="text-[0.64rem] font-bold uppercase tracking-[0.18em] text-gold-300">Altar de Oración</p>
+            <h1 className="mt-1 max-w-[210px] text-[0.62rem] font-extrabold leading-[1.15] tracking-tight sm:max-w-[300px] sm:text-[0.72rem] lg:max-w-none lg:text-[0.82rem]">
+              Iglesia Internacional del Evangelio Cuadrangular de Tocumen
+            </h1>
             {!monthLabel && churchName ? (
-              <p className="text-[0.65rem] font-medium text-navy-400">{churchName}</p>
+              <p className="mt-0.5 text-[0.65rem] font-medium text-navy-300">{churchName}</p>
             ) : null}
           </div>
         </div>
@@ -32,9 +35,11 @@ export default function Header({ churchName, monthLabel, logoUrl }) {
         {/* Right side */}
         <div className="flex items-center gap-2.5">
           {monthLabel ? (
-            <div className="flex items-center gap-2.5 rounded-xl bg-white/[0.07] px-3 py-2 ring-1 ring-white/10">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-400/15 text-sm" suppressHydrationWarning>
-                <span>📅</span>
+            <div className="hidden items-center gap-2.5 rounded-2xl border border-navy-700 bg-navy-900 px-3 py-2 lg:flex">
+              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gold-400/15" suppressHydrationWarning>
+                <svg className="h-4 w-4 text-gold-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3.75 9h16.5M5.25 5.25h13.5A1.5 1.5 0 0 1 20.25 6.75v12A1.5 1.5 0 0 1 18.75 20.25H5.25a1.5 1.5 0 0 1-1.5-1.5v-12A1.5 1.5 0 0 1 5.25 5.25Z" />
+                </svg>
               </div>
               <div className="leading-tight">
                 <p className="text-[0.55rem] font-bold uppercase tracking-widest text-gold-400">Mes activo</p>
@@ -49,7 +54,7 @@ export default function Header({ churchName, monthLabel, logoUrl }) {
               onClick={() => setMenuOpen((value) => !value)}
               aria-label="Menú"
               aria-expanded={menuOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.07] ring-1 ring-white/10 transition hover:bg-white/15 active:scale-95"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-navy-700 bg-navy-900 transition hover:bg-navy-800 active:scale-95"
             >
               {menuOpen ? (
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">

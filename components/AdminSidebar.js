@@ -23,15 +23,15 @@ export default function AdminSidebar() {
   }
 
   return (
-    <nav suppressHydrationWarning className="flex w-full flex-row items-center justify-around gap-0.5 border-t border-white/5 bg-navy-950 px-2 py-2 pb-safe-bottom md:min-h-screen md:w-60 md:flex-col md:items-stretch md:justify-start md:self-stretch md:border-r md:border-t-0 md:px-3 md:py-5">
+    <nav suppressHydrationWarning className="sticky top-0 z-40 flex w-full flex-row items-center justify-around gap-1 border-b border-navy-800 bg-navy-950 px-2 py-2 md:top-0 md:z-auto md:min-h-screen md:w-[250px] md:flex-none md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r md:border-navy-800 md:px-4 md:py-5">
 
       {/* Branding — solo desktop */}
-      <div className="hidden md:flex md:items-center md:gap-3 md:px-2 md:pb-7">
+      <div className="hidden md:flex md:items-center md:gap-3 md:px-2 md:pb-8">
         <div
           suppressHydrationWarning
-          className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 text-xl ring-1 ring-white/10"
+          className="flex h-10 w-10 items-center justify-center rounded-2xl border border-gold-300/30 bg-navy-800 text-xl text-gold-300"
         >
-          <span suppressHydrationWarning>🙏</span>
+          <span suppressHydrationWarning>✝</span>
         </div>
         <div>
           <p className="text-sm font-extrabold text-white">Altar Admin</p>
@@ -53,7 +53,7 @@ export default function AdminSidebar() {
             href={link.href}
             className={`group flex flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-2.5 text-[0.65rem] font-semibold transition-all md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm ${
               isActive
-                ? 'bg-white text-navy-950 shadow-sm'
+                ? 'bg-gold-400 text-navy-950 shadow-[0_8px_20px_rgba(214,172,71,0.18)]'
                 : 'text-navy-400 hover:bg-white/8 hover:text-white'
             }`}
           >

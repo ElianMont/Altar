@@ -3,6 +3,15 @@ import { createServerClient } from '@supabase/ssr'
 
 export async function middleware(request) {
   const response = NextResponse.next()
+  const { pathname } = request.nextUrl
+  const isLoginPage = pathname === '/admin/login'
+
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    if (isLoginPage) return response
+
+    const loginUrl = new URL('/admin/login', request.url)
+    return NextResponse.redirect(loginUrl)
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -26,8 +35,6 @@ export async function middleware(request) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  const { pathname } = request.nextUrl
-  const isLoginPage = pathname === '/admin/login'
 
   if (!user && !isLoginPage) {
     const loginUrl = new URL('/admin/login', request.url)

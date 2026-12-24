@@ -160,6 +160,32 @@ export default function MonthForm({ initialMonth }) {
     }
   }
 
+  async function handleDeleteMonth() {
+    if (!isEditing || initialMonth.active) return
+
+    const confirmed = window.confirm(
+      '¿Eliminar definitivamente este mes desactivado? Se eliminarán sus temas, reservas y recordatorios.'
+    )
+    if (!confirmed) return
+
+    setSaving(true)
+    setServerError('')
+    try {
+      const response = await fetch(`/api/admin/months/${initialMonth.id}`, {
+        method: 'DELETE',
+      })
+      const result = await response.json()
+      if (!response.ok) {
+        setServerError(result.error || 'No se pudo eliminar el mes.')
+        return
+      }
+      router.push('/admin/months')
+      router.refresh()
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <form onSubmit={handleSubmit} className="space-y-5 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
       <ErrorBanner message={serverError} />
@@ -318,6 +344,16 @@ export default function MonthForm({ initialMonth }) {
             className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-600 disabled:opacity-60"
           >
             Desactivar mes
+          </button>
+        ) : null}
+        {isEditing && !initialMonth.active ? (
+          <button
+            type="button"
+            onClick={handleDeleteMonth}
+            disabled={saving}
+            className="rounded-xl border border-red-300 bg-white px-5 py-3 text-sm font-bold text-red-700 disabled:opacity-60"
+          >
+            Eliminar mes
           </button>
         ) : null}
       </div>

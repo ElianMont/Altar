@@ -10,19 +10,26 @@ export default function PrayerCalendar({ month, year, reservedDates, selectedDat
   const weeks = useMemo(() => getCalendarWeeks(month, year), [month, year])
 
   return (
-    <section>
-      <h2 className="text-base font-extrabold text-navy-900">
-        Selecciona el día en que deseas participar
-      </h2>
-      <p className="mt-0.5 text-sm text-navy-400">
-        Días en verde están disponibles · Lunes a viernes
-      </p>
+    <section className="space-y-4">
+      <div>
+        <p className="text-[0.65rem] font-extrabold uppercase tracking-[0.18em] text-gold-600">Reserva tu día</p>
+        <h2 className="mt-1 text-xl font-black tracking-tight text-navy-950">
+          Selecciona el día para participar
+        </h2>
+        <p className="mt-1 text-sm text-navy-500">
+          Lunes a viernes · Fechas disponibles en verde
+        </p>
+      </div>
 
-      <div className="mt-3 overflow-hidden rounded-2xl border border-navy-100 bg-white shadow-sm">
-        <div className="border-b border-navy-50 bg-navy-50/60 px-4 py-3">
-          <p className="text-center text-sm font-bold tracking-wide text-navy-700">
+      <div className="overflow-hidden rounded-[1.75rem] border border-navy-100/80 bg-white shadow-[0_14px_40px_rgba(13,28,49,0.07)]">
+        <div className="flex items-center justify-between border-b border-navy-100/70 bg-navy-50/70 px-5 py-4">
+          <p className="text-sm font-black tracking-wide text-navy-800">
             {getMonthLabel(month)} {year}
           </p>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Disponible
+          </div>
         </div>
 
         <div className="p-4">

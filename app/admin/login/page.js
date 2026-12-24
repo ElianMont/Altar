@@ -37,40 +37,44 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 px-4">
-      {/* Decorative elements */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-40 -top-40 h-80 w-80 rounded-full bg-white/[0.03]" />
-        <div className="absolute -bottom-20 -right-20 h-60 w-60 rounded-full bg-white/[0.02]" />
-      </div>
-
-      <div className="relative w-full max-w-sm">
-        {/* Card */}
-        <form
-          onSubmit={handleSubmit}
-          className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.07] shadow-2xl backdrop-blur-xl"
+    <main className="min-h-screen bg-navy-50 px-4 py-6 sm:flex sm:items-center sm:justify-center sm:px-6">
+      <div className="mx-auto w-full max-w-4xl overflow-hidden rounded-2xl border border-navy-200 bg-white shadow-[0_24px_70px_rgba(13,28,49,0.18)] sm:grid sm:min-h-[620px] sm:grid-cols-[1.05fr_0.95fr]">
+        <aside
+          className="relative hidden min-h-[620px] bg-cover bg-center sm:block"
+          style={{ backgroundImage: "url('/church-temple.png')" }}
         >
-          {/* Gold accent bar */}
-          <div className="h-1 bg-gradient-to-r from-gold-400 via-gold-300 to-gold-400" />
-
-          <div className="space-y-6 p-8">
-            {/* Header */}
-            <div className="text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 text-3xl ring-1 ring-white/20" suppressHydrationWarning>
-                <span>🙏</span>
-              </div>
-              <h1 className="mt-4 text-xl font-extrabold tracking-tight text-white">Altar de Oración</h1>
-              <p className="mt-1 text-sm font-medium text-navy-300">Panel de Administración</p>
+          <div className="absolute inset-0 bg-navy-950/65" />
+          <div className="relative flex h-full flex-col justify-between p-10 text-white">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.24em] text-gold-300">Altar de Oración</p>
+              <h2 className="mt-3 max-w-sm text-3xl font-black leading-tight">
+                Administración eclesiástica
+              </h2>
+              <p className="mt-4 max-w-sm text-sm leading-6 text-navy-100">
+                Gestiona meses, reservas y recordatorios desde un panel claro y seguro.
+              </p>
             </div>
+          </div>
+        </aside>
 
+        <section className="flex min-h-[580px] flex-col justify-center px-5 py-8 sm:min-h-0 sm:px-10">
+          <div className="mb-8 text-center sm:text-left">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-navy-950 text-xl text-gold-300 shadow-md sm:mx-0" suppressHydrationWarning>
+              ✝
+            </div>
+            <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.18em] text-gold-600">Acceso administrativo</p>
+            <h1 className="mt-2 text-2xl font-black tracking-tight text-navy-950">Iniciar sesión</h1>
+            <p className="mt-2 text-sm text-navy-500">Iglesia Internacional del Evangelio Cuadrangular de Tocumen</p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
             <ErrorBanner message={error} />
 
-            {/* Fields */}
             <div className="space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-400">Correo electrónico</label>
+                <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-navy-700">Correo electrónico</label>
                 <div className="group relative">
-                  <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-500 transition group-focus-within:text-gold-400">
+                  <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-400">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
                     </svg>
@@ -82,15 +86,15 @@ export default function AdminLoginPage() {
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
                     placeholder="admin@iglesia.com"
-                    className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-sm text-white placeholder-navy-500 outline-none transition focus:border-gold-400/50 focus:bg-white/10 focus:ring-2 focus:ring-gold-400/20"
+                    className="w-full rounded-xl border-2 border-navy-200 bg-white py-3 pl-10 pr-4 text-sm text-navy-950 outline-none transition placeholder:text-navy-400 focus:border-navy-600 focus:ring-4 focus:ring-navy-100"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-navy-400">Contraseña</label>
+                <label className="mb-2 block text-xs font-extrabold uppercase tracking-wider text-navy-700">Contraseña</label>
                 <div className="group relative">
-                  <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-500 transition group-focus-within:text-gold-400">
+                  <div className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-navy-400">
                     <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
                     </svg>
@@ -102,17 +106,16 @@ export default function AdminLoginPage() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-10 pr-4 text-sm text-white placeholder-navy-500 outline-none transition focus:border-gold-400/50 focus:bg-white/10 focus:ring-2 focus:ring-gold-400/20"
+                    className="w-full rounded-xl border-2 border-navy-200 bg-white py-3 pl-10 pr-4 text-sm text-navy-950 outline-none transition placeholder:text-navy-400 focus:border-navy-600 focus:ring-4 focus:ring-navy-100"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Submit */}
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-gradient-to-r from-gold-400 to-gold-500 px-4 py-3.5 text-sm font-bold text-navy-950 shadow-lg shadow-gold-400/20 transition hover:from-gold-300 hover:to-gold-400 active:scale-[0.98] disabled:opacity-60"
+              className="w-full rounded-xl bg-navy-950 px-4 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-navy-950/20 transition hover:bg-navy-800 active:scale-[0.98] disabled:opacity-60"
             >
               {loading ? (
                 <span className="flex items-center justify-center gap-2">
@@ -122,21 +125,20 @@ export default function AdminLoginPage() {
                   </svg>
                   Ingresando...
                 </span>
-              ) : 'Ingresar'}
+              ) : 'Ingresar al panel'}
             </button>
-          </div>
-        </form>
+          </form>
 
-        {/* Back link */}
-        <Link
-          href="/"
-          className="mt-6 flex items-center justify-center gap-1.5 text-sm font-medium text-navy-400 transition hover:text-white"
-        >
-          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
-          </svg>
-          Volver al inicio
-        </Link>
+          <Link
+            href="/"
+            className="mt-6 flex items-center justify-center gap-2 text-sm font-bold text-navy-600 transition hover:text-navy-950"
+          >
+            <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            Volver al inicio
+          </Link>
+        </section>
       </div>
     </main>
   )

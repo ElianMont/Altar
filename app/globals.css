@@ -1,8 +1,28 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+
+  html {
+    min-width: 320px;
+  }
+
+  body {
+    background-color: #f4f6fa;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
 
 html {
   scroll-behavior: smooth;
@@ -10,7 +30,6 @@ html {
 
 html,
 body {
-  background-color: #eef2f9;
   overscroll-behavior-y: none;
 }
 

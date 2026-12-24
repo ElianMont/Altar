@@ -72,6 +72,22 @@ export async function setMonthActive(supabaseAdmin, id, active) {
   return data
 }
 
+export async function deleteMonth(supabaseAdmin, id) {
+  const { data, error } = await supabaseAdmin
+    .from('altar_months')
+    .delete()
+    .eq('id', id)
+    .eq('active', false)
+    .select('id')
+
+  if (error) throw error
+  if (!data?.length) {
+    const inactiveDeleteError = new Error('Solo se pueden eliminar meses desactivados.')
+    inactiveDeleteError.code = 'MONTH_ACTIVE'
+    throw inactiveDeleteError
+  }
+}
+
 /**
  * Sugerencia automatica de semanas laborales (lunes-viernes) para que
  * Administracion pre-llene el formulario de temas semanales (seccion 9).

@@ -46,11 +46,14 @@ export default function LookupReservation({ country }) {
   }
 
   return (
-    <section id="consultar-reserva" className="scroll-mt-20 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
+    <section id="consultar-reserva" className="scroll-mt-24 rounded-[1.75rem] border border-navy-100/80 bg-white p-5 shadow-[0_12px_35px_rgba(13,28,49,0.06)] sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-navy-800/10 text-xl" suppressHydrationWarning>
-            🔎
+          <span className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-navy-900 text-navy-50 shadow-md" suppressHydrationWarning>
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="10.8" cy="10.8" r="5.8" />
+              <path strokeLinecap="round" d="m15 15 4.2 4.2" />
+            </svg>
           </span>
           <div>
             <p className="font-bold text-navy-900">¿Ya hiciste tu reserva?</p>
@@ -60,7 +63,7 @@ export default function LookupReservation({ country }) {
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="flex-shrink-0 rounded-xl border border-navy-200 px-4 py-2.5 text-sm font-bold text-navy-800"
+          className="flex-shrink-0 rounded-xl border-2 border-navy-200 bg-white px-4 py-2.5 text-sm font-extrabold text-navy-900 transition hover:border-navy-400 hover:bg-navy-50"
         >
           {open ? 'Cerrar' : 'Consultar mi reserva'}
         </button>

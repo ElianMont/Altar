@@ -46,6 +46,10 @@ export async function deleteFlyer(supabaseAdmin, publicUrl) {
   return deleteImageByUrl(supabaseAdmin, BUCKETS.flyers, publicUrl)
 }
 
+export async function deleteWeeklyImage(supabaseAdmin, publicUrl) {
+  return deleteImageByUrl(supabaseAdmin, BUCKETS.weeklyImages, publicUrl)
+}
+
 export async function uploadWeeklyImage(supabaseAdmin, file, weeklyThemeId) {
   return uploadImage(supabaseAdmin, BUCKETS.weeklyImages, file, `week-${weeklyThemeId}`)
 }

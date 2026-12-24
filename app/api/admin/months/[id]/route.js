@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server'
 import { requireAdmin, handleUnexpectedError } from '@/lib/apiGuard'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { getMonthById, updateMonth } from '@/services/months.service'
-import { deleteFlyer, uploadFlyer } from '@/services/storage.service'
+import { deleteMonth, getMonthById, updateMonth } from '@/services/months.service'
+import { deleteFlyer, deleteWeeklyImage, uploadFlyer } from '@/services/storage.service'
 import { validateImageFile, validateMonthForm } from '@/utils/validation'
 
 export async function PUT(request, { params }) {
@@ -62,5 +62,47 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'Ya existe un mes creado para ese mes y año.' }, { status: 409 })
     }
     return handleUnexpectedError(error, 'No se pudo actualizar el mes.')
+  }
+}
+
+export async function DELETE(request, { params }) {
+  const guard = await requireAdmin()
+  if (guard.error) return guard.error
+
+  const supabaseAdmin = createAdminClient()
+  const { id } = params
+
+  try {
+    const month = await getMonthById(supabaseAdmin, id)
+    if (month.active) {
+      return NextResponse.json(
+        { error: 'No puedes eliminar un mes activo. Primero desactívalo.' },
+        { status: 409 }
+      )
+    }
+
+    const { data: weeklyThemes, error: themesError } = await supabaseAdmin
+      .from('weekly_themes')
+      .select('image_url')
+      .eq('altar_month_id', id)
+
+    if (themesError) throw themesError
+
+    await deleteMonth(supabaseAdmin, id)
+
+    if (month.flyer_url) await deleteFlyer(supabaseAdmin, month.flyer_url)
+    for (const theme of weeklyThemes ?? []) {
+      if (theme.image_url) await deleteWeeklyImage(supabaseAdmin, theme.image_url)
+    }
+
+    return NextResponse.json({ success: true })
+  } catch (error) {
+    if (error.code === 'MONTH_ACTIVE') {
+      return NextResponse.json(
+        { error: 'No puedes eliminar un mes activo. Primero desactívalo.' },
+        { status: 409 }
+      )
+    }
+    return handleUnexpectedError(error, 'No se pudo eliminar el mes.')
   }
 }

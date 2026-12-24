@@ -2,8 +2,8 @@ import { formatDateLong } from '@/utils/date'
 
 export default function ReservationConfirmation({ reservation, month, weeklyTheme }) {
   return (
-    <section className="space-y-4 rounded-2xl border border-available/30 bg-available/5 p-6 text-center shadow-sm">
-      <p className="text-3xl">🙏</p>
+    <section className="space-y-4 rounded-[1.75rem] border-2 border-emerald-200 bg-white p-6 text-center shadow-[0_16px_40px_rgba(13,28,49,0.08)]">
+      <p className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-600 text-2xl text-white">✓</p>
       <h2 className="text-xl font-extrabold text-navy-900">¡Participación confirmada!</h2>
       <p className="text-navy-700">
         Gracias, <span className="font-bold">{reservation.full_name}</span>.

@@ -61,7 +61,7 @@ export default function ReservationForm({ altarMonthId, weeklyThemeId, reservati
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-[1.75rem] border-2 border-navy-100 bg-white p-5 shadow-[0_12px_35px_rgba(13,28,49,0.07)]">
       <ErrorBanner message={serverError} />
 
       <div>
@@ -92,7 +92,7 @@ export default function ReservationForm({ altarMonthId, weeklyThemeId, reservati
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-xl bg-gradient-to-r from-navy-800 to-navy-700 px-4 py-3.5 text-base font-bold text-white shadow-md transition hover:from-navy-900 hover:to-navy-800 active:scale-95 disabled:opacity-60"
+        className="w-full rounded-xl bg-navy-900 px-4 py-3.5 text-base font-extrabold text-white shadow-md transition hover:bg-navy-800 active:scale-[0.98] disabled:opacity-60"
       >
         {submitting ? 'Guardando...' : 'Confirmar reserva'}
       </button>
