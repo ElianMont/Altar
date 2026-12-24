@@ -47,8 +47,12 @@ export default function WorshipAudioPlayer() {
       const detail = event.detail ?? {}
       if (detail.enabled === false) {
         audio.pause()
+        audio.currentTime = 0
+        audio.removeAttribute('src')
+        audio.load()
+        window.sessionStorage.removeItem('altar-worship-playing')
+        window.localStorage.setItem('altar-worship-enabled', 'false')
         setEnabled(false)
-        setAudioUrl('/worship-background.mp3')
         return
       }
       if (typeof detail.volume === 'number') setVolume(detail.volume)
@@ -85,6 +89,7 @@ export default function WorshipAudioPlayer() {
         document.visibilityState === 'visible'
         && window.sessionStorage.getItem('altar-worship-playing') === 'true'
         && audio.paused
+        && window.localStorage.getItem('altar-worship-enabled') !== 'false'
       ) {
         startPlayback()
       }
@@ -95,6 +100,7 @@ export default function WorshipAudioPlayer() {
       if (
         window.sessionStorage.getItem('altar-worship-playing') === 'true'
         && audio.paused
+        && window.localStorage.getItem('altar-worship-enabled') !== 'false'
       ) {
         startPlayback()
       }
@@ -121,6 +127,8 @@ export default function WorshipAudioPlayer() {
 
     if (!enabled) {
       audio.pause()
+      audio.currentTime = 0
+      window.sessionStorage.removeItem('altar-worship-playing')
     }
   }, [audioUrl, enabled, volume])
 

@@ -42,6 +42,8 @@ export default function WorshipSettingsForm({ settings }) {
       setServerError('')
       setRemoved(true)
       setSaved(true)
+      window.localStorage.setItem('altar-worship-enabled', 'false')
+      window.sessionStorage.removeItem('altar-worship-playing')
       window.dispatchEvent(new CustomEvent('altar-worship-settings-updated', {
         detail: { enabled: false, volume, audioUrl: null },
       }))
