@@ -43,6 +43,20 @@ export default function WorshipAudioPlayer() {
     const audio = audioRef.current
     if (!audio) return
 
+    const handleSettingsUpdated = (event) => {
+      const detail = event.detail ?? {}
+      if (detail.enabled === false) {
+        audio.pause()
+        setEnabled(false)
+        setAudioUrl('/worship-background.mp3')
+        return
+      }
+      if (typeof detail.volume === 'number') setVolume(detail.volume)
+      if (detail.audioUrl) setAudioUrl(detail.audioUrl)
+    }
+
+    window.addEventListener('altar-worship-settings-updated', handleSettingsUpdated)
+
     const storedVolume = window.localStorage.getItem('altar-worship-volume')
     const parsedVolume = storedVolume === null ? 0.35 : Number(storedVolume)
     const initialVolume = Number.isFinite(parsedVolume) && parsedVolume > 0 && parsedVolume <= 1
@@ -88,6 +102,7 @@ export default function WorshipAudioPlayer() {
     window.addEventListener('pageshow', handlePageShow)
 
     return () => {
+      window.removeEventListener('altar-worship-settings-updated', handleSettingsUpdated)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('pageshow', handlePageShow)
     }

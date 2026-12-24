@@ -11,6 +11,7 @@ export default function WorshipSettingsForm({ settings }) {
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [removing, setRemoving] = useState(false)
+  const [customAudioUrl, setCustomAudioUrl] = useState(settings.worship_audio_url ?? null)
 
   async function handleRemove() {
     const confirmed = window.confirm(
@@ -33,7 +34,13 @@ export default function WorshipSettingsForm({ settings }) {
       }
       setEnabled(false)
       setSaved(false)
-      window.location.reload()
+      setCustomAudioUrl(null)
+      setAudioFile(null)
+      setServerError('')
+      setSaved(false)
+      window.dispatchEvent(new CustomEvent('altar-worship-settings-updated', {
+        detail: { enabled: false, volume, audioUrl: null },
+      }))
     } catch {
       setServerError('Ocurrió un error de conexión.')
     } finally {
@@ -134,7 +141,7 @@ export default function WorshipSettingsForm({ settings }) {
           onChange={(event) => setAudioFile(event.target.files?.[0] ?? null)}
           className="w-full rounded-xl border-2 border-navy-200 bg-white px-3 py-2.5 text-sm text-navy-700"
         />
-        {settings.worship_audio_url ? (
+        {customAudioUrl ? (
           <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-emerald-100 bg-emerald-50 px-3 py-2">
             <p className="text-xs font-bold text-emerald-700">Audio personalizado activo.</p>
             <button
