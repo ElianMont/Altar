@@ -31,7 +31,18 @@ export async function DELETE() {
       .select()
       .single()
 
-    if (updateError) throw updateError
+    if (updateError) {
+      if (updateError.code === '42703') {
+        return NextResponse.json(
+          {
+            error: 'La base de datos necesita la migración de audio. Ejecuta sql/add_worship_audio_settings.sql en Supabase.',
+            migrationRequired: true,
+          },
+          { status: 409 }
+        )
+      }
+      throw updateError
+    }
 
     return NextResponse.json({ settings })
   } catch (error) {
