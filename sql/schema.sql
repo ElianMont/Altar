@@ -149,6 +149,9 @@ create table if not exists public.settings (
   id boolean primary key default true constraint settings_singleton check (id = true),
   church_name text not null default 'Iglesia',
   logo_url text,
+  worship_audio_url text,
+  worship_audio_enabled boolean not null default true,
+  worship_audio_volume smallint not null default 35 check (worship_audio_volume between 0 and 100),
   default_country text not null default 'Panama',
   default_country_iso text not null default 'PA',
   default_country_code text not null default '507',
@@ -163,6 +166,16 @@ create table if not exists public.settings (
 );
 
 insert into public.settings (id) values (true) on conflict (id) do nothing;
+
+alter table public.settings
+  add column if not exists worship_audio_url text,
+  add column if not exists worship_audio_enabled boolean not null default true,
+  add column if not exists worship_audio_volume smallint not null default 35;
+
+alter table public.settings
+  drop constraint if exists settings_worship_audio_volume_check,
+  add constraint settings_worship_audio_volume_check
+  check (worship_audio_volume between 0 and 100);
 
 -- ----------------------------------------------------------
 -- 7. push_subscriptions (Web Push para administradores)
@@ -308,9 +321,14 @@ insert into storage.buckets (id, name, public)
 values ('branding', 'branding', true)
 on conflict (id) do nothing;
 
+insert into storage.buckets (id, name, public)
+values ('worship-audio', 'worship-audio', true)
+on conflict (id) do nothing;
+
 -- Lectura publica de los archivos (flyers/temas/logo son publicos por diseño)
-create policy "flyers_public_read" on storage.objects
-  for select using (bucket_id in ('flyers', 'weekly-images', 'branding'));
+drop policy if exists "public_assets_read" on storage.objects;
+create policy "public_assets_read" on storage.objects
+  for select using (bucket_id in ('flyers', 'weekly-images', 'branding', 'worship-audio'));
 
 -- Las subidas/eliminaciones se hacen SIEMPRE desde Route Handlers con
 -- service role key, por lo que no se agregan policies de insert/update/delete

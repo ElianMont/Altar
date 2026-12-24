@@ -22,7 +22,7 @@ export default function AdminLayout({ children }) {
           <AdminNotifications />
         </header>
 
-        <main className="w-full flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="w-full flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-8 lg:pb-8">
           <div className="mx-auto w-full max-w-[1180px]">{children}</div>
         </main>
       </div>

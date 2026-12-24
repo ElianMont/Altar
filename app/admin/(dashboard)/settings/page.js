@@ -2,6 +2,7 @@ import ChurchSettingsForm from '@/components/ChurchSettingsForm'
 import CountrySettings from '@/components/CountrySettings'
 import WhatsAppTemplatesForm from '@/components/WhatsAppTemplatesForm'
 import NotificationsSettingsForm from '@/components/NotificationsSettingsForm'
+import WorshipSettingsForm from '@/components/WorshipSettingsForm'
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { getSettings } from '@/services/settings.service'
 
@@ -19,6 +20,7 @@ export default async function AdminSettingsPage() {
       <CountrySettings settings={settings} />
       <WhatsAppTemplatesForm settings={settings} />
       <NotificationsSettingsForm settings={settings} />
+      <WorshipSettingsForm settings={settings} />
     </div>
   )
 }

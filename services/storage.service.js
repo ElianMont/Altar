@@ -2,6 +2,7 @@ const BUCKETS = {
   flyers: 'flyers',
   weeklyImages: 'weekly-images',
   branding: 'branding',
+  worshipAudio: 'worship-audio',
 }
 
 /**
@@ -56,6 +57,10 @@ export async function uploadWeeklyImage(supabaseAdmin, file, weeklyThemeId) {
 
 export async function uploadLogo(supabaseAdmin, file) {
   return uploadImage(supabaseAdmin, BUCKETS.branding, file, 'logo')
+}
+
+export async function uploadWorshipAudio(supabaseAdmin, file) {
+  return uploadImage(supabaseAdmin, BUCKETS.worshipAudio, file, 'worship')
 }
 
 export { BUCKETS }

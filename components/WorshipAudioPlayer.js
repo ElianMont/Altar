@@ -1,11 +1,43 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { useState } from 'react'
 import { usePathname } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
+import { getSettings } from '@/services/settings.service'
 
 export default function WorshipAudioPlayer() {
   const pathname = usePathname()
   const audioRef = useRef(null)
+  const [audioUrl, setAudioUrl] = useState('/worship-background.mp3')
+  const [enabled, setEnabled] = useState(true)
+  const [volume, setVolume] = useState(35)
+
+  useEffect(() => {
+    if (pathname?.startsWith('/admin')) return
+
+    let isMounted = true
+    async function loadWorshipSettings() {
+      try {
+        const settings = await getSettings(createClient())
+        if (!isMounted) return
+        setEnabled(settings.worship_audio_enabled ?? true)
+        setVolume(settings.worship_audio_volume ?? 35)
+        setAudioUrl(settings.worship_audio_url || '/worship-background.mp3')
+      } catch {
+        if (isMounted) {
+          setEnabled(true)
+          setVolume(35)
+          setAudioUrl('/worship-background.mp3')
+        }
+      }
+    }
+
+    loadWorshipSettings()
+    return () => {
+      isMounted = false
+    }
+  }, [pathname])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -50,6 +82,22 @@ export default function WorshipAudioPlayer() {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [])
+
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio) return
+
+    audio.volume = volume / 100
+    window.localStorage.setItem('altar-worship-volume', String(volume / 100))
+
+    if (audioUrl && audio.getAttribute('src') !== audioUrl) {
+      audio.src = audioUrl
+    }
+
+    if (!enabled) {
+      audio.pause()
+    }
+  }, [audioUrl, enabled, volume])
 
   if (pathname?.startsWith('/admin')) return null
 

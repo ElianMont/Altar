@@ -23,7 +23,7 @@ export default function AdminSidebar() {
   }
 
   return (
-    <nav suppressHydrationWarning className="sticky top-0 z-40 flex w-full flex-row items-center justify-around gap-1 border-b border-navy-800 bg-navy-950 px-2 py-2 md:top-0 md:z-auto md:min-h-screen md:w-[250px] md:flex-none md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r md:border-navy-800 md:px-4 md:py-5">
+    <nav suppressHydrationWarning className="relative z-40 flex w-full flex-row items-center justify-between gap-1 border-b border-navy-100 bg-white px-2 pb-2 pt-safe-top shadow-[0_4px_14px_rgba(13,28,49,0.08)] md:sticky md:top-0 md:z-auto md:min-h-screen md:w-[250px] md:flex-none md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r md:border-navy-800 md:bg-navy-950 md:px-4 md:py-5 md:shadow-none">
 
       {/* Branding — solo desktop */}
       <div className="hidden md:flex md:items-center md:gap-3 md:px-2 md:pb-8">
@@ -51,15 +51,15 @@ export default function AdminSidebar() {
           <Link
             key={link.href}
             href={link.href}
-            className={`group flex flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-2.5 text-[0.65rem] font-semibold transition-all md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm ${
+            className={`group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[0.58rem] font-extrabold leading-tight transition-all md:flex-none md:flex-row md:gap-3 md:px-3 md:py-2.5 md:text-sm ${
               isActive
-                ? 'bg-gold-400 text-navy-950 shadow-[0_8px_20px_rgba(214,172,71,0.18)]'
-                : 'text-navy-400 hover:bg-white/8 hover:text-white'
+                ? 'bg-gold-400 text-navy-950 shadow-[0_6px_14px_rgba(214,172,71,0.22)]'
+                : 'text-navy-600 hover:bg-navy-50 md:text-navy-400 md:hover:bg-white/8 md:hover:text-white'
             }`}
           >
             <span
               suppressHydrationWarning
-              className={`text-base md:text-sm ${isActive ? 'opacity-100' : 'opacity-70 group-hover:opacity-100'}`}
+              className={`text-[1.05rem] md:text-sm ${isActive ? 'opacity-100' : 'opacity-90 group-hover:opacity-100'}`}
             >
               {link.icon}
             </span>
@@ -84,7 +84,7 @@ export default function AdminSidebar() {
       <button
         type="button"
         onClick={handleLogout}
-        className="flex flex-1 flex-col items-center gap-0.5 rounded-xl px-2 py-2.5 text-[0.65rem] font-semibold text-navy-500 transition hover:bg-white/8 hover:text-white md:hidden"
+        className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-[0.58rem] font-extrabold leading-tight text-navy-600 transition hover:bg-navy-50 md:hidden"
       >
         <span suppressHydrationWarning className="text-base opacity-70">🚪</span>
         <span>Salir</span>
